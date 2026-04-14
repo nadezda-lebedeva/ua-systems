@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent: Launching a New UA Channel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0A0B0D;
+  --bg2: #111316;
+  --bg3: #181B1F;
+  --bg4: #1E2226;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #ECEAE3;
+  --text2: #9A9890;
+  --text3: #5C5A55;
+
+  --teal:   #1D9E75;
+  --teal2:  #5DCAA5;
+  --teal-bg: rgba(29,158,117,0.12);
+  --teal-border: rgba(29,158,117,0.35);
+
+  --purple:  #7F77DD;
+  --purple2: #AFA9EC;
+  --purple-bg: rgba(127,119,221,0.12);
+  --purple-border: rgba(127,119,221,0.35);
+
+  --blue:  #378ADD;
+  --blue2: #85B7EB;
+  --blue-bg: rgba(55,138,221,0.10);
+  --blue-border: rgba(55,138,221,0.30);
+
+  --amber:  #EF9F27;
+  --amber2: #FAC775;
+  --amber-bg: rgba(239,159,39,0.10);
+  --amber-border: rgba(239,159,39,0.30);
+
+  --coral: #D85A30;
+  --coral2: #F0997B;
+  --coral-bg: rgba(216,90,48,0.10);
+  --coral-border: rgba(216,90,48,0.30);
+
+  --gray-bg: rgba(136,135,128,0.10);
+  --gray-border: rgba(136,135,128,0.28);
+  --gray2: #B4B2A9;
+
+  --line: rgba(255,255,255,0.12);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 48px 24px 80px;
+  overflow-x: hidden;
+}
+
+.header {
+  max-width: 960px;
+  margin: 0 auto 56px;
+}
+
+.eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--blue2);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 48px;
+  height: 1px;
+  background: var(--blue);
+  opacity: 0.5;
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--text);
+  margin-bottom: 14px;
+  max-width: 620px;
+}
+
+h1 span { color: var(--blue2); }
+
+.subtitle {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.65;
+  max-width: 540px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 14px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── DIAGRAM ── */
+.diagram {
+  max-width: 960px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.obj-wrap {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.obj-node {
+  background: var(--blue-bg);
+  border: 1.5px solid var(--blue-border);
+  border-radius: 12px;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: box-shadow 0.2s;
+}
+
+.obj-node:hover { box-shadow: 0 0 0 4px rgba(55,138,221,0.1); }
+
+.obj-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.obj-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue2);
+}
+
+.connector-svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.tasks-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.task-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-node {
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.task-node.purple {
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+}
+
+.task-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple2);
+  opacity: 0.6;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.task-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple2);
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+
+.task-desc {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+
+.task-stem {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+  margin: 0 auto;
+}
+
+.sub-node {
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  transition: transform 0.15s;
+}
+
+.sub-node:hover { transform: translateY(-1px); }
+
+.sub-node.blue {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-border);
+  color: var(--blue2);
+}
+
+.sub-node.coral {
+  background: var(--coral-bg);
+  border: 1px solid var(--coral-border);
+  color: var(--coral2);
+}
+
+.sub-node.gray {
+  background: var(--gray-bg);
+  border: 1px dashed var(--gray-border);
+  color: var(--gray2);
+}
+
+/* Stability highlight — special node */
+.sub-node.stability {
+  background: rgba(55,138,221,0.16);
+  border: 1.5px solid rgba(55,138,221,0.5);
+  color: var(--blue2);
+  position: relative;
+}
+
+.sub-node.stability::before {
+  content: '★';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 10px;
+  color: var(--blue);
+  opacity: 0.7;
+}
+
+.sub-node-label {
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.sub-node-detail {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* Stability signals pill row */
+.stability-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sig-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: rgba(55,138,221,0.12);
+  border: 1px solid rgba(55,138,221,0.25);
+  color: var(--blue2);
+  line-height: 1.5;
+}
+
+.data-node {
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.15s;
+}
+
+.data-node:hover { transform: translateY(-1px); }
+
+.data-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(239,159,39,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.data-label {
+  font-size: 11px;
+  color: var(--amber2);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.col-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.col-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.col-divider-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── FOOTER ── */
+.footer-note {
+  max-width: 960px;
+  margin: 40px auto 0;
+  padding: 20px 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: 10px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.footer-note-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+.footer-note-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.footer-note-text strong { color: var(--text); font-weight: 500; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.header      { animation: fadeUp 0.5s ease both; }
+.obj-wrap    { animation: fadeUp 0.5s 0.1s ease both; }
+.tasks-row   { animation: fadeUp 0.5s 0.2s ease both; }
+.footer-note { animation: fadeUp 0.5s 0.35s ease both; }
+
+.author {
+  max-width: 960px;
+  margin: 28px auto 0;
+  font-size: 11px;
+  color: var(--text3);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Agentic UA · New Channel Launch</div>
+  <h1>AI agent for launching<br>a <span>new UA channel</span></h1>
+  <p class="subtitle">16 steps across 4 phases — from feasibility research to scaling. Here is where an AI agent removes manual cognitive load, and where a human must make the call.</p>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--blue);"></div>
+      Objective
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--purple);"></div>
+      Task
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--blue); opacity:0.6;"></div>
+      Subtask (agent)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--coral);"></div>
+      Alert / blocker
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--amber);"></div>
+      Data source
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--gray2); opacity:0.6;"></div>
+      Human decision
+    </div>
+  </div>
+</div>
+
+<div class="diagram">
+
+  <div class="obj-wrap">
+    <div class="obj-node">
+      <div class="obj-icon">◎</div>
+      <div class="obj-label">Should we launch this channel — and how?</div>
+    </div>
+  </div>
+
+  <svg class="connector-svg" height="48" style="margin-top:-2px;">
+    <line x1="50%" y1="0" x2="50%" y2="16" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="12.5%" y1="16" x2="87.5%" y2="16" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="12.5%" y1="16" x2="12.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="37.5%" y1="16" x2="37.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="62.5%" y1="16" x2="62.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="87.5%" y1="16" x2="87.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  </svg>
+
+  <div class="tasks-row">
+
+    <!-- COL 1: Research & feasibility -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">01</div>
+        <div class="task-text">
+          <div class="task-title">Research &amp; feasibility</div>
+          <div class="task-desc">Before a single dollar is spent</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Benchmark competitors</div>
+        <div class="sub-node-detail">Who is active on this channel?</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Estimate CPI range</div>
+        <div class="sub-node-detail">vs our historical LTV</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Check spend concentration</div>
+        <div class="sub-node-detail">Diversification need?</div>
+      </div>
+      <div class="sub-node gray">
+        <div class="sub-node-label">👤 Go / no-go decision</div>
+        <div class="sub-node-detail">Strategy &amp; budget approval</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">SensorTower / data.ai</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Meta Ad Library</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Internal LTV / ROAS data</div>
+      </div>
+    </div>
+
+    <!-- COL 2: Setup & tracking -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">02</div>
+        <div class="task-text">
+          <div class="task-title">Setup &amp; tracking</div>
+          <div class="task-desc">Technical readiness checklist</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Verify SDK integration</div>
+        <div class="sub-node-detail">MMP events firing correctly</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Check event mapping</div>
+        <div class="sub-node-detail">Install, purchase, LTV events</div>
+      </div>
+      <div class="sub-node coral">
+        <div class="sub-node-label">⚠ Alert: missing events</div>
+        <div class="sub-node-detail">Block launch until resolved</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Build initial LTV proxy</div>
+        <div class="sub-node-detail">From existing channel data</div>
+      </div>
+      <div class="sub-node gray">
+        <div class="sub-node-label">👤 Approve campaign structure</div>
+        <div class="sub-node-detail">1–2 ad sets, broad audience</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">MMP (AppsFlyer / Adjust)</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Ad platform dashboard</div>
+      </div>
+    </div>
+
+    <!-- COL 3: Test evaluation -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">03</div>
+        <div class="task-text">
+          <div class="task-title">Test evaluation</div>
+          <div class="task-desc">7–14 days, 50+ conversions</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node stability">
+        <div class="sub-node-label">Detect algorithm stability</div>
+        <div class="sub-node-detail">All signals must align:</div>
+        <div class="stability-signals">
+          <span class="sig-pill">Budget fully spent</span>
+          <span class="sig-pill">CPI ±15% for 3+ days</span>
+          <span class="sig-pill">CTR/CVR stable</span>
+          <span class="sig-pill">Learning phase exited</span>
+        </div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Score cohort quality</div>
+        <div class="sub-node-detail">D1 ≥25%, D7 ≥15%, payers ≥3%</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Validate LTV model</div>
+        <div class="sub-node-detail">Prediction vs actual ≤±20%</div>
+      </div>
+      <div class="sub-node coral">
+        <div class="sub-node-label">⚠ Flag fraud signals</div>
+        <div class="sub-node-detail">Short sessions, zero payers</div>
+      </div>
+      <div class="sub-node gray">
+        <div class="sub-node-label">👤 Scale / Iterate / Kill</div>
+        <div class="sub-node-detail">Agent recommends, human decides</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">MMP cohort reports</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Ad platform daily stats</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Internal LTV model</div>
+      </div>
+    </div>
+
+    <!-- COL 4: Scaling & automation -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">04</div>
+        <div class="task-text">
+          <div class="task-title">Scaling &amp; automation</div>
+          <div class="task-desc">Once channel is understood</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Monitor budget pacing</div>
+        <div class="sub-node-detail">+20–30% every 48–72 hrs</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Propose first auto rules</div>
+        <div class="sub-node-detail">CPI alert, zero-conv pause, ROAS scale</div>
+      </div>
+      <div class="sub-node gray">
+        <div class="sub-node-label">👤 Approve auto rules</div>
+        <div class="sub-node-detail">Dry run 7 days before live</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Build full LTV model</div>
+        <div class="sub-node-detail">After 90–180 days of data</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Write knowledge base entry</div>
+        <div class="sub-node-detail">What worked, what didn't, benchmarks</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Ad platform (Revealbot / Rules)</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Notion / Confluence</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">90–180 day cohort data</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">
+  <div class="footer-note-icon">⚡</div>
+  <div class="footer-note-text">
+    <strong>The hardest moment: knowing when the algorithm has stabilised.</strong>
+    It is not one signal — it is a combination: budget fully spent, CPI stable within ±15% for 3+ consecutive days, CTR and CVR no longer fluctuating, and learning phase exited. An agent monitors all signals simultaneously across every active campaign — and alerts the moment the combination is met. A human watching 5 campaigns in parallel may notice this with a delay.
+  </div>
+</div>
+
+<div class="author">Author: Nadezda Lebedeva · co-created with Claude.ai (Anthropic)</div>
+
+</body>
+</html>

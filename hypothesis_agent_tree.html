@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent: Hypothesis Testing in UA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0A0B0D;
+  --bg2: #111316;
+  --bg3: #181B1F;
+  --bg4: #1E2226;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #ECEAE3;
+  --text2: #9A9890;
+  --text3: #5C5A55;
+
+  --teal:   #1D9E75;
+  --teal2:  #5DCAA5;
+  --teal-bg: rgba(29,158,117,0.12);
+  --teal-border: rgba(29,158,117,0.35);
+
+  --purple:  #7F77DD;
+  --purple2: #AFA9EC;
+  --purple-bg: rgba(127,119,221,0.12);
+  --purple-border: rgba(127,119,221,0.35);
+
+  --blue:  #378ADD;
+  --blue2: #85B7EB;
+  --blue-bg: rgba(55,138,221,0.10);
+  --blue-border: rgba(55,138,221,0.30);
+
+  --amber:  #EF9F27;
+  --amber2: #FAC775;
+  --amber-bg: rgba(239,159,39,0.10);
+  --amber-border: rgba(239,159,39,0.30);
+
+  --gray-bg: rgba(136,135,128,0.10);
+  --gray-border: rgba(136,135,128,0.28);
+  --gray2: #B4B2A9;
+
+  --line: rgba(255,255,255,0.12);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 48px 24px 80px;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  max-width: 960px;
+  margin: 0 auto 56px;
+}
+
+.eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--teal2);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 48px;
+  height: 1px;
+  background: var(--teal);
+  opacity: 0.5;
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--text);
+  margin-bottom: 14px;
+  max-width: 600px;
+}
+
+h1 span {
+  color: var(--teal2);
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.65;
+  max-width: 520px;
+}
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 14px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── DIAGRAM WRAPPER ── */
+.diagram {
+  max-width: 960px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── OBJECTIVE NODE ── */
+.obj-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.obj-node {
+  background: var(--teal-bg);
+  border: 1.5px solid var(--teal-border);
+  border-radius: 12px;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: default;
+  transition: box-shadow 0.2s;
+}
+
+.obj-node:hover {
+  box-shadow: 0 0 0 4px rgba(29,158,117,0.1);
+}
+
+.obj-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.obj-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--teal2);
+}
+
+/* ── CONNECTOR SVG ── */
+.connector-svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* ── TASKS ROW ── */
+.tasks-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.task-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Task header node */
+.task-node {
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: default;
+}
+
+.task-node.purple {
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+}
+
+.task-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple2);
+  opacity: 0.6;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.task-text {}
+.task-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple2);
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+.task-desc {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+
+/* Connector line between task and subtasks */
+.task-stem {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+  margin: 0 auto;
+}
+
+/* Subtask nodes */
+.sub-node {
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: default;
+  transition: transform 0.15s;
+}
+
+.sub-node:hover { transform: translateY(-1px); }
+
+.sub-node.blue {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-border);
+  color: var(--blue2);
+}
+
+.sub-node.gray {
+  background: var(--gray-bg);
+  border: 1px dashed var(--gray-border);
+  color: var(--gray2);
+}
+
+.sub-node-label {
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.sub-node-detail {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* Data source nodes */
+.data-node {
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+  transition: transform 0.15s;
+}
+
+.data-node:hover { transform: translateY(-1px); }
+
+.data-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(239,159,39,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.data-label {
+  font-size: 11px;
+  color: var(--amber2);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Section divider within column */
+.col-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.col-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.col-divider-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── FOOTER NOTE ── */
+.footer-note {
+  max-width: 960px;
+  margin: 40px auto 0;
+  padding: 20px 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--teal);
+  border-radius: 10px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.footer-note-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.footer-note-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.footer-note-text strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ── FADE IN ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.header       { animation: fadeUp 0.5s ease both; }
+.obj-wrap     { animation: fadeUp 0.5s 0.1s ease both; }
+.tasks-row    { animation: fadeUp 0.5s 0.2s ease both; }
+.footer-note  { animation: fadeUp 0.5s 0.35s ease both; }
+
+/* ── AUTHOR ── */
+.author {
+  max-width: 960px;
+  margin: 28px auto 0;
+  font-size: 11px;
+  color: var(--text3);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="eyebrow">Agentic UA · Hypothesis System</div>
+  <h1>AI agent for <span>hypothesis testing</span><br>in User Acquisition</h1>
+  <p class="subtitle">Before you automate, you need a process. Here is how an AI agent fits into a structured hypothesis system — and where a human must stay in the loop.</p>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--teal);"></div>
+      Objective
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--purple);"></div>
+      Task
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--blue);"></div>
+      Subtask (agent)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--amber);"></div>
+      Data source
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--gray2); opacity:0.6;"></div>
+      Human decision
+    </div>
+  </div>
+</div>
+
+<!-- DIAGRAM -->
+<div class="diagram">
+
+  <!-- OBJECTIVE -->
+  <div class="obj-wrap">
+    <div class="obj-node">
+      <div class="obj-icon">◎</div>
+      <div class="obj-label">Which hypothesis to test next week?</div>
+    </div>
+  </div>
+
+  <!-- SVG BRANCH LINES from objective to 4 tasks -->
+  <svg class="connector-svg" height="48" style="margin-top:-2px;">
+    <line x1="50%" y1="0" x2="50%" y2="16" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <!-- horizontal bar -->
+    <line x1="12.5%" y1="16" x2="87.5%" y2="16" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <!-- drops to each task -->
+    <line x1="12.5%" y1="16" x2="12.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="37.5%" y1="16" x2="37.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="62.5%" y1="16" x2="62.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <line x1="87.5%" y1="16" x2="87.5%" y2="48" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  </svg>
+
+  <!-- TASKS ROW -->
+  <div class="tasks-row">
+
+    <!-- COL 1: Collect signals -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">01</div>
+        <div class="task-text">
+          <div class="task-title">Collect signals</div>
+          <div class="task-desc">From campaigns, market &amp; product</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Campaign anomalies</div>
+        <div class="sub-node-detail">Drops, spikes, CTR shifts</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Competitor activity</div>
+        <div class="sub-node-detail">New creatives &amp; formats</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Product events</div>
+        <div class="sub-node-detail">Live ops, feature releases</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Meta Ads / MMP</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Meta Ad Library / SensorTower</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Notion / Confluence</div>
+      </div>
+    </div>
+
+    <!-- COL 2: Generate hypotheses -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">02</div>
+        <div class="task-text">
+          <div class="task-title">Generate hypotheses</div>
+          <div class="task-desc">Structured card format, 5–7 ideas</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Format as hypothesis card</div>
+        <div class="sub-node-detail">If [action] → [metric] by [X%] because [reason]</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Link to signal source</div>
+        <div class="sub-node-detail">Every idea traceable to data</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Cross-check knowledge base</div>
+        <div class="sub-node-detail">Flag if already tested</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Knowledge base (past tests)</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Signals from Task 01</div>
+      </div>
+    </div>
+
+    <!-- COL 3: Score & prioritise -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">03</div>
+        <div class="task-text">
+          <div class="task-title">Score &amp; prioritise</div>
+          <div class="task-desc">ICE framework, ranked backlog</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Auto-score Impact</div>
+        <div class="sub-node-detail">Audience size × uplift potential</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Auto-score Ease</div>
+        <div class="sub-node-detail">Effort estimate from history</div>
+      </div>
+      <div class="sub-node gray">
+        <div class="sub-node-label">👤 Human scores Confidence</div>
+        <div class="sub-node-detail">Requires context &amp; experience</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Rank backlog → top 3</div>
+        <div class="sub-node-detail">Ready for Monday planning</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Historical performance data</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Hypothesis backlog</div>
+      </div>
+    </div>
+
+    <!-- COL 4: Log results -->
+    <div class="task-col">
+      <div class="task-node purple">
+        <div class="task-num">04</div>
+        <div class="task-text">
+          <div class="task-title">Log to knowledge base</div>
+          <div class="task-desc">After test completes</div>
+        </div>
+      </div>
+      <div class="task-stem"></div>
+
+      <div class="sub-node blue">
+        <div class="sub-node-label">Parse test result + metrics</div>
+        <div class="sub-node-detail">Key metric vs baseline</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Write structured entry</div>
+        <div class="sub-node-detail">Date, params, outcome</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Tag: confirmed / rejected</div>
+        <div class="sub-node-detail">Searchable for future tests</div>
+      </div>
+      <div class="sub-node blue">
+        <div class="sub-node-label">Feed back to backlog</div>
+        <div class="sub-node-detail">Rejected tests generate new hypotheses</div>
+      </div>
+
+      <div class="col-divider">
+        <div class="col-divider-line"></div>
+        <div class="col-divider-label">Data</div>
+        <div class="col-divider-line"></div>
+      </div>
+
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Notion / Confluence</div>
+      </div>
+      <div class="data-node">
+        <div class="data-icon">⬡</div>
+        <div class="data-label">Task 01 → next cycle</div>
+      </div>
+    </div>
+
+  </div><!-- /tasks-row -->
+
+</div><!-- /diagram -->
+
+<!-- FOOTER NOTE -->
+<div class="footer-note">
+  <div class="footer-note-icon">↻</div>
+  <div class="footer-note-text">
+    <strong>The agent is a sparring partner, not a replacement.</strong>
+    It handles signal collection, idea generation in standard format, and logging — the repetitive cognitive load.
+    The human stays in the loop on Confidence scoring and final selection.
+    Every rejected test feeds the next cycle: the knowledge base compounds, and the team gets progressively better at predicting what will work.
+  </div>
+</div>
+
+<div class="author">Author: Nadezda Lebedeva · co-created with Claude.ai (Anthropic)</div>
+
+</body>
+</html>

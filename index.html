@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UA Systems — Nadezda Lebedeva</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0A0B0D;
+  --bg2: #111316;
+  --bg3: #181B1F;
+  --bg4: #1E2226;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #ECEAE3;
+  --text2: #9A9890;
+  --text3: #5C5A55;
+
+  --teal:  #1D9E75;
+  --teal2: #5DCAA5;
+  --blue:  #378ADD;
+  --blue2: #85B7EB;
+  --coral: #D85A30;
+  --coral2:#F0997B;
+  --purple:#7F77DD;
+  --purple2:#AFA9EC;
+  --amber: #EF9F27;
+  --amber2:#FAC775;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 64px 24px 100px;
+}
+
+/* ── HERO ── */
+.hero {
+  max-width: 760px;
+  margin: 0 auto 72px;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.hero-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text3);
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--text2);
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto 36px;
+}
+
+/* tag row */
+.tag-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+}
+
+/* ── DIVIDER ── */
+.section-label {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.section-label-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+.section-label-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── CARDS ── */
+.cards {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 16px 0 0 16px;
+}
+
+.card-teal::before  { background: var(--teal); }
+.card-blue::before  { background: var(--blue); }
+.card-coral::before { background: var(--coral); }
+
+.card-teal:hover  { border-color: rgba(29,158,117,0.3);  box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.card-blue:hover  { border-color: rgba(55,138,221,0.3);  box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.card-coral:hover { border-color: rgba(216,90,48,0.3);   box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.icon-teal  { background: rgba(29,158,117,0.15); }
+.icon-blue  { background: rgba(55,138,221,0.15); }
+.icon-coral { background: rgba(216,90,48,0.15); }
+
+.card-meta { flex: 1; }
+
+.card-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.num-teal  { color: var(--teal2);  }
+.num-blue  { color: var(--blue2);  }
+.num-coral { color: var(--coral2); }
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+/* ── BUTTON PAIR ── */
+.btn-pair {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.15s;
+  cursor: pointer;
+  border: none;
+}
+
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.btn-process {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+
+.btn-agent-teal  { background: rgba(29,158,117,0.15);  border: 1px solid rgba(29,158,117,0.3);  color: var(--teal2); }
+.btn-agent-blue  { background: rgba(55,138,221,0.15);  border: 1px solid rgba(55,138,221,0.3);  color: var(--blue2); }
+.btn-agent-coral { background: rgba(216,90,48,0.15);   border: 1px solid rgba(216,90,48,0.3);   color: var(--coral2); }
+
+.btn-arrow { font-size: 12px; opacity: 0.6; }
+
+/* ── FOOTER ── */
+.footer {
+  max-width: 760px;
+  margin: 64px auto 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-left {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.6;
+}
+
+.footer-left strong {
+  color: var(--text2);
+  font-weight: 500;
+}
+
+.footer-badge {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero         { animation: fadeUp 0.5s ease both; }
+.section-label{ animation: fadeUp 0.5s 0.15s ease both; }
+.card:nth-child(1) { animation: fadeUp 0.5s 0.2s ease both; }
+.card:nth-child(2) { animation: fadeUp 0.5s 0.28s ease both; }
+.card:nth-child(3) { animation: fadeUp 0.5s 0.36s ease both; }
+.footer       { animation: fadeUp 0.5s 0.44s ease both; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">User Acquisition · Mobile Gaming</div>
+  <h1>UA Systems</h1>
+  <div class="hero-name">by Nadezda Lebedeva</div>
+  <p class="hero-desc">Structured UA processes — from hypothesis testing to channel launches and automation. Each topic includes the full process and a map of where AI agents fit in.</p>
+  <div class="tag-row">
+    <span class="tag">Performance Marketing</span>
+    <span class="tag">Mobile Gaming</span>
+    <span class="tag">AI Agents in UA</span>
+    <span class="tag">Process Design</span>
+  </div>
+</div>
+
+<!-- SECTION LABEL -->
+<div class="section-label">
+  <div class="section-label-line"></div>
+  <div class="section-label-text">Processes & AI Agents</div>
+  <div class="section-label-line"></div>
+</div>
+
+<!-- CARDS -->
+<div class="cards">
+
+  <!-- 1: Hypothesis Testing -->
+  <div class="card card-teal">
+    <div class="card-top">
+      <div class="card-icon icon-teal">◈</div>
+      <div class="card-meta">
+        <div class="card-num num-teal">01 · Hypothesis Testing</div>
+        <div class="card-title">Hypothesis Testing Process</div>
+        <div class="card-desc">A structured system for generating, scoring and running UA tests — from backlog to knowledge base. Plus: where an AI agent acts as a hypothesis sparring partner.</div>
+      </div>
+    </div>
+    <div class="btn-pair">
+      <a class="btn btn-process" href="UA_hypothesis_process_EN.html">
+        <span>→</span> View process
+      </a>
+      <a class="btn btn-agent-teal" href="hypothesis_agent_tree.html">
+        <span>◎</span> AI agent map <span class="btn-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2: New UA Channel -->
+  <div class="card card-blue">
+    <div class="card-top">
+      <div class="card-icon icon-blue">◈</div>
+      <div class="card-meta">
+        <div class="card-num num-blue">02 · New Channel Launch</div>
+        <div class="card-title">Launching a New UA Channel</div>
+        <div class="card-desc">16 steps across 4 phases — from feasibility research to scaling. Includes algorithm stability detection and when to scale, iterate or kill. Plus: AI agent map for the full launch cycle.</div>
+      </div>
+    </div>
+    <div class="btn-pair">
+      <a class="btn btn-process" href="New_traffic_source_EN.html">
+        <span>→</span> View process
+      </a>
+      <a class="btn btn-agent-blue" href="new_channel_agent_tree.html">
+        <span>◎</span> AI agent map <span class="btn-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3: Facebook Auto Rules -->
+  <div class="card card-coral">
+    <div class="card-top">
+      <div class="card-icon icon-coral">◈</div>
+      <div class="card-meta">
+        <div class="card-num num-coral">03 · Facebook Auto Rules</div>
+        <div class="card-title">Facebook Ads Auto Rules</div>
+        <div class="card-desc">How to build, test and run auto rules that work reliably — from threshold definition to dry run calibration and conflict detection. Plus: an AI agent one level above the rules themselves.</div>
+      </div>
+    </div>
+    <div class="btn-pair">
+      <a class="btn btn-process" href="Facebook_autorules_EN.html">
+        <span>→</span> View process
+      </a>
+      <a class="btn btn-agent-coral" href="autorules_agent_tree.html">
+        <span>◎</span> AI agent map <span class="btn-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">
+    <strong>Nadezda Lebedeva</strong> · Head of UA · Mobile Gaming<br>
+    co-created with Claude.ai (Anthropic)
+  </div>
+  <div class="footer-badge">More frameworks coming</div>
+</div>
+
+</body>
+</html>

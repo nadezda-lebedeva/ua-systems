@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launching a New Traffic Source — UA Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-200: #85B7EB;
+    --blue-400: #378ADD; --blue-600: #185FA5; --blue-800: #0C447C;
+    --purple-50: #EEEDFE; --purple-100: #CECBF6; --purple-200: #AFA9EC;
+    --purple-400: #7F77DD; --purple-600: #534AB7; --purple-800: #3C3489;
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-200: #5DCAA5;
+    --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041;
+    --amber-50: #FAEEDA; --amber-100: #FAC775; --amber-200: #EF9F27;
+    --amber-400: #BA7517; --amber-600: #854F0B; --amber-800: #633806;
+    --coral-400: #D85A30; --coral-200: #F0997B; --coral-800: #712B13;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780;
+    --bg: #0C0D0F; --bg2: #141618; --bg3: #1C1F22; --bg4: #242729;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+    --text: #EDEAE2; --text2: #9A9890; --text3: #62605A;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  .page-header { max-width: 1200px; margin: 0 auto 44px; }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px; font-weight: 800;
+    letter-spacing: 0px; line-height: 1.25;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .page-header p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  .sources-section { max-width: 1200px; margin: 0 auto 28px; }
+
+  .section-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.2px; color: var(--text3);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .sources-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .source-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 14px 12px;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .source-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; border-radius: 0 0 12px 12px;
+  }
+  .source-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+
+  .sc-blue::after { background: var(--blue-400); }
+  .sc-blue:hover { border-color: rgba(55,138,221,0.4); }
+  .sc-purple::after { background: var(--purple-400); }
+  .sc-purple:hover { border-color: rgba(127,119,221,0.4); }
+  .sc-teal::after { background: var(--teal-400); }
+  .sc-teal:hover { border-color: rgba(29,158,117,0.4); }
+  .sc-amber::after { background: var(--amber-200); }
+  .sc-amber:hover { border-color: rgba(239,159,39,0.4); }
+
+  .source-icon { font-size: 18px; margin-bottom: 8px; display: block; }
+  .source-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .source-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .source-tag {
+    display: inline-block; margin-top: 8px; padding: 2px 8px;
+    border-radius: 20px; font-size: 10px; font-weight: 500;
+  }
+  .tag-blue { background: rgba(55,138,221,0.15); color: var(--blue-200); }
+  .tag-purple { background: rgba(127,119,221,0.15); color: var(--purple-200); }
+  .tag-teal { background: rgba(29,158,117,0.15); color: var(--teal-200); }
+  .tag-amber { background: rgba(239,159,39,0.15); color: var(--amber-100); }
+
+  .flow-arrow {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: center;
+    color: var(--text3); font-size: 20px; padding: 8px 0;
+  }
+
+  .board {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px; max-width: 1200px; margin: 0 auto;
+  }
+
+  .lane {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px; background: var(--bg2);
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+
+  .lane-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 9px; margin-bottom: 2px;
+  }
+  .lane-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .lane-header span {
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase;
+  }
+
+  .lane-1 .lane-header { background: rgba(55,138,221,0.12); border: 1px solid rgba(55,138,221,0.25); }
+  .lane-1 .lane-dot { background: var(--blue-400); }
+  .lane-1 .lane-header span { color: var(--blue-200); }
+
+  .lane-2 .lane-header { background: rgba(127,119,221,0.12); border: 1px solid rgba(127,119,221,0.25); }
+  .lane-2 .lane-dot { background: var(--purple-400); }
+  .lane-2 .lane-header span { color: var(--purple-200); }
+
+  .lane-3 .lane-header { background: rgba(239,159,39,0.12); border: 1px solid rgba(239,159,39,0.25); }
+  .lane-3 .lane-dot { background: var(--amber-200); }
+  .lane-3 .lane-header span { color: var(--amber-100); }
+
+  .lane-4 .lane-header { background: rgba(29,158,117,0.12); border: 1px solid rgba(29,158,117,0.25); }
+  .lane-4 .lane-dot { background: var(--teal-400); }
+  .lane-4 .lane-header span { color: var(--teal-200); }
+
+  .card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 10px 0 0 10px;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+
+  .card-blue::before { background: var(--blue-400); }
+  .card-blue:hover { border-color: rgba(55,138,221,0.45); }
+  .card-purple::before { background: var(--purple-400); }
+  .card-purple:hover { border-color: rgba(127,119,221,0.45); }
+  .card-amber::before { background: var(--amber-200); }
+  .card-amber:hover { border-color: rgba(239,159,39,0.45); }
+  .card-teal::before { background: var(--teal-400); }
+  .card-teal:hover { border-color: rgba(29,158,117,0.45); }
+  .card-coral::before { background: var(--coral-400); }
+  .card-coral:hover { border-color: rgba(216,90,48,0.45); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 5px; padding-left: 10px;
+    line-height: 1.35; letter-spacing: 0.1px;
+  }
+  .card-desc { font-size: 11px; color: var(--text2); line-height: 1.55; padding-left: 10px; }
+
+  .sbadge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    font-size: 9px; font-weight: 700; font-family: 'Syne', sans-serif;
+    margin-right: 5px; vertical-align: middle; flex-shrink: 0;
+  }
+  .sb-blue { background: rgba(55,138,221,0.2); color: var(--blue-200); }
+  .sb-purple { background: rgba(127,119,221,0.2); color: var(--purple-200); }
+  .sb-amber { background: rgba(239,159,39,0.2); color: var(--amber-100); }
+  .sb-teal { background: rgba(29,158,117,0.2); color: var(--teal-200); }
+  .sb-coral { background: rgba(216,90,48,0.2); color: var(--coral-200); }
+
+  .mini-arrow { text-align: center; color: var(--text3); font-size: 13px; padding: 2px 0; }
+
+  .decision-card {
+    background: var(--bg3); border: 1px solid rgba(239,159,39,0.35);
+    border-radius: 10px; padding: 12px 14px; text-align: center;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .decision-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+  .decision-q { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--amber-100); margin-bottom: 8px; }
+  .decision-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .decision-yes {
+    background: rgba(29,158,117,0.1); border: 1px solid rgba(29,158,117,0.25);
+    border-radius: 7px; padding: 6px 8px; font-size: 10px; color: var(--teal-200); line-height: 1.4;
+  }
+  .decision-no {
+    background: rgba(216,90,48,0.08); border: 1px solid rgba(216,90,48,0.2);
+    border-radius: 7px; padding: 6px 8px; font-size: 10px; color: var(--coral-200); line-height: 1.4;
+  }
+  .decision-label { font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+
+  .code-block {
+    background: var(--bg4); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    font-family: 'Courier New', monospace; font-size: 10px;
+    color: var(--text2); line-height: 1.7; margin-top: 8px;
+  }
+  .code-val { color: var(--amber-100); }
+  .code-good { color: var(--teal-200); font-weight: 700; }
+  .code-bad { color: var(--coral-200); font-weight: 700; }
+  .code-comment { color: var(--text3); }
+
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1200px; margin: 20px auto 0; }
+
+  .alert-box {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+  }
+  .alert-box-title {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+    line-height: 1.35;
+  }
+  .alert-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0 9px 6px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.1s; border-radius: 6px;
+  }
+  .alert-row:last-child { border-bottom: none; }
+  .alert-row:hover { background: rgba(255,255,255,0.03); }
+  .alert-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .alert-text { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .alert-text strong { color: var(--text); font-weight: 500; }
+
+  .principle-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .principle-item:last-child { border-bottom: none; }
+  .principle-num { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text3); flex-shrink: 0; width: 28px; line-height: 1; padding-top: 2px; }
+  .principle-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; line-height: 1.35; }
+  .principle-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+  .tooltip-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .tooltip-overlay.active { display: flex; }
+  .tooltip-box {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 28px 30px; max-width: 460px; width: 90%; position: relative;
+  }
+  .tooltip-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 12px; padding-right: 30px; }
+  .tooltip-body { font-size: 13px; color: var(--text2); line-height: 1.75; }
+  .tooltip-body strong { color: var(--text); font-weight: 500; }
+  .tooltip-body .code-block { margin: 12px 0; font-size: 11px; }
+  .tooltip-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text2); width: 28px; height: 28px; border-radius: 7px;
+    cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .tooltip-close:hover { background: var(--bg4); }
+
+  .card { animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Launching a New Traffic Source — UA Process</h1>
+  <p>User Acquisition · Mobile Gaming · Click any card for details</p>
+</div>
+
+<!-- TOP: WHY WE LAUNCH A NEW SOURCE -->
+<div class="sources-section">
+  <div class="section-label">Why launch a new traffic source?</div>
+  <div class="sources-grid">
+
+    <div class="source-card sc-blue" onclick="showTip('why_scale')">
+      <span class="source-icon">📈</span>
+      <div class="source-title">Spend Growth</div>
+      <div class="source-desc">Current channels have exhausted their audience. New sources are needed to scale.</div>
+      <span class="source-tag tag-blue">Growth strategy</span>
+    </div>
+
+    <div class="source-card sc-purple" onclick="showTip('why_divers')">
+      <span class="source-icon">🔀</span>
+      <div class="source-title">Diversification</div>
+      <div class="source-desc">Reduce dependency on a single channel. Top channel share &gt; 70% of spend is a risk.</div>
+      <span class="source-tag tag-purple">Risk management</span>
+    </div>
+
+    <div class="source-card sc-teal" onclick="showTip('why_index')">
+      <span class="source-icon">📊</span>
+      <div class="source-title">AppsFlyer Performance Index</div>
+      <div class="source-desc">A new network entered the top rankings for our genre or region.</div>
+      <span class="source-tag tag-teal">Market data</span>
+    </div>
+
+    <div class="source-card sc-amber" onclick="showTip('why_fix')">
+      <span class="source-icon">🔧</span>
+      <div class="source-title">Fix What Didn't Work</div>
+      <div class="source-desc">The channel exists but results were poor. Re-launch with the right structure and hypotheses.</div>
+      <span class="source-tag tag-amber">Optimisation</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="flow-arrow">↓</div>
+
+<!-- MAIN 4-LANE BOARD -->
+<div class="board">
+
+  <!-- LANE 1: PREPARATION -->
+  <div class="lane lane-1">
+    <div class="lane-header"><div class="lane-dot"></div><span>Preparation</span></div>
+
+    <div class="card card-blue" onclick="showTip('research')">
+      <div class="card-title"><span class="sbadge sb-blue">1</span>Research the Channel</div>
+      <div class="card-desc">How the algorithm works, campaign types, formats, minimum budgets, attribution specifics</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('benchmarks')">
+      <div class="card-title"><span class="sbadge sb-blue">2</span>Gather Benchmarks</div>
+      <div class="card-desc">CPI, ROAS, retention for our genre on this channel. AppsFlyer Index, industry reports, competitor data</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('tracking')">
+      <div class="card-title"><span class="sbadge sb-blue">3</span>Set Up Tracking</div>
+      <div class="card-desc">MMP integration (AppsFlyer, Adjust, Singular), event passing, attribution verified before launch</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('budget_plan')">
+      <div class="card-title"><span class="sbadge sb-blue">4</span>Test Budget</div>
+      <div class="card-desc">Minimum budget for a statistically significant result</div>
+    </div>
+  </div>
+
+  <!-- LANE 2: FIRST LAUNCH -->
+  <div class="lane lane-2">
+    <div class="lane-header"><div class="lane-dot"></div><span>First Launch</span></div>
+
+    <div class="card card-purple" onclick="showTip('ltv_model')">
+      <div class="card-title"><span class="sbadge sb-purple">5</span>LTV Model for the Channel</div>
+      <div class="card-desc">Build a dedicated LTV model for the new channel — by genre, geo, platform</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('structure')">
+      <div class="card-title"><span class="sbadge sb-purple">6</span>Campaign Structure</div>
+      <div class="card-desc">Simple structure at launch: 1–2 ad sets, broad audience, 3–5 creatives. Goal: Install. Don't over-engineer before you have data</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('event_optimization')">
+      <div class="card-title"><span class="sbadge sb-purple">7</span>Event Optimisation Strategy</div>
+      <div class="card-desc">Install → Tutorial / Level → Purchase / Value / ROAS. Move down the funnel as data accumulates</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('creatives')">
+      <div class="card-title"><span class="sbadge sb-purple">8</span>Creative Adaptation & Rotation</div>
+      <div class="card-desc">Top-performing videos often work across multiple channels — correct sizing and adapted first seconds matter. Test several formats in parallel</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('small_budget')">
+      <div class="card-title"><span class="sbadge sb-purple">9</span>One Geo, One Platform</div>
+      <div class="card-desc">Start with one geo and one platform (Android or iOS). Minimum variables — maximum clarity. Expand only after validation</div>
+    </div>
+  </div>
+
+  <!-- LANE 3: VALIDATION -->
+  <div class="lane lane-3">
+    <div class="lane-header"><div class="lane-dot"></div><span>Validation</span></div>
+
+    <div class="card card-amber" onclick="showTip('algo_stable')">
+      <div class="card-title"><span class="sbadge sb-amber">10</span>Algorithm Stabilised?</div>
+      <div class="card-desc">Minimum 7–14 days and sufficient conversions before drawing conclusions. CPI fluctuating in the first days is normal</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-amber" onclick="showTip('cohort_check')">
+      <div class="card-title"><span class="sbadge sb-amber">11</span>Cohort Quality</div>
+      <div class="card-desc">D1 / D7 retention, payer rate, time to first purchase. Compare against baseline from other channels</div>
+      <div class="code-block">
+        <span class="code-good">Good:</span> D7 ≥ <span class="code-val">15%</span>, payer ≥ <span class="code-val">3%</span><br>
+        <span class="code-bad">Warning:</span> D7 &lt; <span class="code-val">10%</span>, installs but no payers<br>
+        <span class="code-comment">→ investigate traffic source within channel</span>
+      </div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-amber" onclick="showTip('ltv_validate')">
+      <div class="card-title"><span class="sbadge sb-amber">12</span>LTV Model Validated?</div>
+      <div class="card-desc">Compare model prediction vs actual D30 data. Acceptable variance: ±20%. If higher — rebuild</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="decision-card" onclick="showTip('decision')">
+      <div class="decision-q">Test result?</div>
+      <div class="decision-row" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="decision-yes">
+          <div class="decision-label">✓ Scale</div>
+          Scale gradually
+        </div>
+        <div style="background:rgba(239,159,39,0.1);border:1px solid rgba(239,159,39,0.25);border-radius:7px;padding:6px 8px;font-size:10px;color:var(--amber-100);line-height:1.4;">
+          <div class="decision-label" style="color:var(--amber-100);">↻ Iterate</div>
+          Change structure or creatives
+        </div>
+        <div class="decision-no">
+          <div class="decision-label">✗ Kill</div>
+          Document findings, close
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANE 4: SCALING -->
+  <div class="lane lane-4">
+    <div class="lane-header"><div class="lane-dot"></div><span>Scaling</span></div>
+
+    <div class="card card-teal" onclick="showTip('scale_budget')">
+      <div class="card-title"><span class="sbadge sb-teal">13</span>Gradual Budget Growth</div>
+      <div class="card-desc">+20–30% every 48–72 hours. Aggressive increases disrupt algorithm learning</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-teal" onclick="showTip('auto_rules')">
+      <div class="card-title"><span class="sbadge sb-teal">14</span>Auto Rules & Alerts</div>
+      <div class="card-desc">Once the channel is understood — implement auto rules: scale winners, pause on ROAS drop, anomaly alerts</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-teal" onclick="showTip('own_ltv')">
+      <div class="card-title"><span class="sbadge sb-teal">15</span>Full LTV Model</div>
+      <div class="card-desc">After 90–180 days of data → build a complete LTV model for this channel × geo</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-coral" onclick="showTip('knowledge')">
+      <div class="card-title"><span class="sbadge sb-coral">16</span>Knowledge Base</div>
+      <div class="card-desc">Document: what worked, what didn't, channel specifics. The next launch on this channel starts here</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom-grid">
+
+  <!-- Channel specifics -->
+  <div class="alert-box">
+    <div class="alert-box-title"><span style="font-size:16px;">⚡</span>Channel Launch Specifics</div>
+
+    <div class="alert-row" onclick="showTip('ch_meta')">
+      <div class="alert-dot" style="background:var(--blue-400);"></div>
+      <div class="alert-text"><strong>Meta / Facebook:</strong> Value optimisation, Lookalike on D7 payers, learning phase requires 50 events/week. Broad often outperforms interest targeting.</div>
+    </div>
+    <div class="alert-row" onclick="showTip('ch_google')">
+      <div class="alert-dot" style="background:var(--teal-400);"></div>
+      <div class="alert-text"><strong>Google UAC:</strong> automated targeting, less manual control. High-quality event passing and tROAS bid are critical. Strong for finding high-value users.</div>
+    </div>
+    <div class="alert-row" onclick="showTip('ch_applovin')">
+      <div class="alert-dot" style="background:var(--amber-200);"></div>
+      <div class="alert-text"><strong>AppLovin:</strong> programmatic, algorithm self-optimises by bidfloor. Key signal — event quality from SDK. Leading channel for midcore mobile.</div>
+    </div>
+    <div class="alert-row" onclick="showTip('ch_tiktok')">
+      <div class="alert-dot" style="background:var(--purple-400);"></div>
+      <div class="alert-text"><strong>TikTok:</strong> different audience and format. Vertical video-first, native UGC style. Algorithm learns fast, but audience skews younger — monitor retention carefully.</div>
+    </div>
+    <div class="alert-row" onclick="showTip('ch_affiliate')">
+      <div class="alert-dot" style="background:var(--coral-400);"></div>
+      <div class="alert-text"><strong>Affiliate (browser):</strong> CPA model, applicable for web/desktop games. No algorithm learning phase. Risk — low-quality traffic. Differentiate rates by partner quality.</div>
+    </div>
+  </div>
+
+  <!-- Principles -->
+  <div class="alert-box">
+    <div class="alert-box-title"><span style="font-size:16px;">🧱</span>Principles of a Successful Launch</div>
+
+    <div class="principle-item">
+      <div class="principle-num">01</div>
+      <div>
+        <div class="principle-title">Each channel needs its own LTV model</div>
+        <div class="principle-desc">You cannot apply a Facebook model to Google or AppLovin. Audiences and cohort behaviour differ.</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">02</div>
+      <div>
+        <div class="principle-title">Data first, conclusions second</div>
+        <div class="principle-desc">Minimum 7–14 days and 50+ conversions before any decision.</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">03</div>
+      <div>
+        <div class="principle-title">Keep it simple at launch</div>
+        <div class="principle-desc">1–2 ad sets, broad audience, minimum variables. Add complexity after validation.</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">04</div>
+      <div>
+        <div class="principle-title">Scale gradually</div>
+        <div class="principle-desc">+20–30% budget every 48–72 hours. Aggressive increases disrupt algorithm learning and break results.</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">05</div>
+      <div>
+        <div class="principle-title">Document everything</div>
+        <div class="principle-desc">Every launch is a contribution to the team's knowledge base. The next person should not start from zero.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOOLTIP OVERLAY -->
+<div class="tooltip-overlay" id="tooltip" onclick="hideTip(event)">
+  <div class="tooltip-box" onclick="event.stopPropagation()">
+    <button class="tooltip-close" onclick="hideTip()">×</button>
+    <div class="tooltip-title" id="tip-title"></div>
+    <div class="tooltip-body" id="tip-body"></div>
+  </div>
+</div>
+
+<div style="margin-top:24px;padding:12px 24px;font-size:11px;color:#62605A;font-family:-apple-system,sans-serif;text-align:center;max-width:1200px;margin-left:auto;margin-right:auto;">
+  Author: Nadezda Lebedeva · co-created with Claude.ai (Anthropic)
+</div>
+
+<script>
+const tips = {
+  why_scale: {
+    title: "Spend Growth as a Reason to Launch a New Channel",
+    body: `If current channels are performing well but audience volume is limited — that's the signal to look for new sources.<br><br>
+    <strong>Signs of channel saturation:</strong><br>
+    · CPI is rising with no change in audience quality<br>
+    · Frequency is rising — audience is saturated<br>
+    · ROAS is declining without any product changes<br><br>
+    In this situation, a new channel is not an experiment — it's a necessity for growth.`
+  },
+  why_divers: {
+    title: "Diversification — Risk Management",
+    body: `If one channel accounts for more than 70% of spend — that's an operational risk.<br><br>
+    <strong>What can go wrong:</strong><br>
+    · Channel algorithm changed (Facebook's iOS 14 update is a prime example)<br>
+    · Channel policy changed — account or format got blocked<br>
+    · Auction overheated — competitors raised bids<br><br>
+    <strong>Diversification goal:</strong> top channel share ≤ 70% of spend. You don't need to spread budget across 10 channels — 2–3 strong sources is enough.`
+  },
+  why_index: {
+    title: "AppsFlyer Performance Index as a Signal",
+    body: `AppsFlyer publishes ad network rankings by genre and region twice a year. This is one of the best external signals for deciding which channel to test next.<br><br>
+    <strong>How to use it:</strong><br>
+    · Look at the top 10 networks for our genre and region<br>
+    · If a network is in the top but we're not using it — that's a test hypothesis<br>
+    · If a network entered the top in the latest edition — its traffic quality has improved<br><br>
+    Combine with partner data and competitor case studies.`
+  },
+  why_fix: {
+    title: "Re-launching a Channel That Didn't Work",
+    body: `Sometimes a channel was tested before but "didn't work". That doesn't mean the channel is bad — the problem may have been in the execution.<br><br>
+    <strong>Common reasons for a failed first launch:</strong><br>
+    · Wrong campaign structure (too complex or too simple)<br>
+    · Non-adapted creatives (copied from another channel without changes)<br>
+    · Insufficient budget for algorithm learning<br>
+    · LTV model was not calibrated for this channel<br><br>
+    A re-launch starts with analysing what specifically went wrong last time.`
+  },
+  research: {
+    title: "Research the Channel Before First Launch",
+    body: `Every channel works differently. Minimum knowledge required before launching:<br><br>
+    <strong>Algorithm:</strong> how it learns, what the target event is, how long stabilisation takes<br><br>
+    <strong>Campaign types:</strong> what formats are available and how they differ<br><br>
+    <strong>Attribution:</strong> what attribution window the channel uses, how it integrates with MMP<br><br>
+    <strong>Minimum budgets:</strong> how much is needed for the algorithm to function correctly. Google UAC requires a higher minimum than Meta.`
+  },
+  benchmarks: {
+    title: "Gathering Benchmarks Before Launch",
+    body: `Without benchmarks it's impossible to evaluate a test result — you won't know if performance is good or bad.<br><br>
+    <strong>Benchmark sources:</strong><br>
+    · AppsFlyer Performance Index — CPI and retention by genre<br>
+    · Channel account managers — often provide benchmarks for similar games<br>
+    · Own data from other channels — at minimum as a reference point<br><br>
+    <strong>What to collect:</strong> expected CPI/CPR, D1/D3/D7 retention, payer rate, ROAS D30 for our genre and geo.`
+  },
+  tracking: {
+    title: "Tracking Setup — Mandatory Before Launch",
+    body: `<strong>Tracking checklist:</strong><br>
+    · MMP (AppsFlyer, Adjust, Singular) integrated with the channel<br>
+    · All key events are passing: Install, Tutorial/Level complete. Later, when available — Purchase, Value<br>
+    · Attribution verified on a test device<br>
+    · Fraud protection configured (especially important for affiliate)<br>
+    · Cohort reports set up for required metrics<br><br>
+    <strong>Rule:</strong> if tracking is not verified — do not launch.`
+  },
+  budget_plan: {
+    title: "Budget for the Test Period",
+    body: `The test budget must be sufficient for a statistically significant result and to clear thresholds for SKAN / iOS. For example, in Meta for AEM (Aggregated Event Measurement) a minimum of 100 installs per geo is required.<br><br>
+    <strong>Daily budget</strong> primarily depends on the cost of the target event and the minimum number of target events required per day.<br><br>
+    <strong>Channel guidelines:</strong><br>
+    · Meta / Facebook: $50–100/day per ad set, minimum 7 days<br>
+    · Google UAC: higher threshold, $100–200/day recommended<br>
+    · AppLovin: depends on bidfloor, typically $50–100/day<br>
+    · TikTok: minimum campaign budget $50/day`
+  },
+  ltv_model: {
+    title: "LTV Model — Separate for Each Channel",
+    body: `Build a dedicated LTV model for each new channel — different channel algorithms find different audiences, so data from one channel cannot be applied to another.<br><br>
+    <strong>How to build an LTV model for a new channel:</strong><br>
+    1. Launch with a limited budget<br>
+    2. Collect data for 30–60 days<br>
+    3. Apply day-level, platform, and geo coefficients<br>
+    4. Validate after 6 months — compare prediction vs actual`
+  },
+  structure: {
+    title: "Simple Campaign Structure at Launch",
+    body: `A common mistake is launching with a complex structure of many ad sets and audiences. This makes it impossible to understand what's working.<br><br>
+    <strong>Recommended starting structure:</strong><br>
+    · 1 campaign, goal: Install (at launch, before purchase data is available)<br>
+    · 1–2 ad sets: broad audience + Lookalike if a seed audience exists<br>
+    · 3–5 creatives in different formats<br><br>
+    <strong>Move to Purchase optimisation:</strong> only once sufficient downstream event data is accumulated and purchase tracking is verified.<br><br>
+    <strong>What not to do at launch:</strong><br>
+    · Many narrow audiences<br>
+    · Many ad sets competing with each other<br>
+    · Complex optimisation rules<br><br>
+    Add complexity only after understanding how the channel behaves.`
+  },
+  creatives: {
+    title: "Creatives — Adaptation and Refresh Cadence",
+    body: `<strong>Portability between channels:</strong><br>
+    Top-performing videos often work across multiple platforms — the key is correct sizing and adapting the first few seconds. For example, winning videos from Facebook frequently perform well on TikTok too.<br><br>
+    <strong>Formats by channel:</strong><br>
+    · <strong>Meta / Facebook:</strong> 9:16 and 1:1 video, hook in the first 3 seconds<br>
+    · <strong>TikTok:</strong> native UGC style, on-screen text, vertical 9:16<br>
+    · <strong>AppLovin:</strong> short video 15–30 sec, playable ads<br>
+    · <strong>Google UAC:</strong> variety of formats — algorithm tests automatically<br><br>
+    <strong>How often to refresh campaigns:</strong><br>
+    · <strong>Facebook:</strong> every 2–3 weeks — due to rising frequency and audience fatigue<br>
+    · <strong>TikTok:</strong> even more frequently, every few days — audience saturates quickly<br>
+    · <strong>Google UAC:</strong> rarely — campaigns stabilise well and can run for months without restarting`
+  },
+  small_budget: {
+    title: "One Geo, One Platform — Why It Matters",
+    body: `At the start of testing a new channel, minimise the number of variables.<br><br>
+    <strong>Why one geo:</strong><br>
+    · Different countries produce different CPI and different cohort quality<br>
+    · Launching 5 geos at once makes it impossible to understand what drove results<br>
+    · Start with the best LTV geo (typically USA or Germany), expand after validation<br><br>
+    <strong>Why one platform (Android or iOS):</strong><br>
+    · Attribution algorithms differ (iOS uses SKAdNetwork with delays)<br>
+    · Cohort behaviour on iOS and Android is often different<br>
+    · Easier to debug tracking on one platform<br><br>
+    <strong>Example expansion sequence:</strong><br>
+    One geo + Android → validation → add iOS → validation → expand geos`
+  },
+  event_optimization: {
+    title: "Event Optimisation Strategy",
+    body: `Choosing the optimisation event is one of the most important decisions when launching a channel.<br><br>
+    <strong>For mobile (by channel maturity):</strong><br><br>
+    · <strong>Early stage — Install:</strong> when downstream event data is still limited. Algorithm learns at the top of the funnel<br><br>
+    · <strong>Mid stage — Tutorial Complete / Level Complete:</strong> once 50+ events per week accumulate. Audience quality is significantly better than Install optimisation<br><br>
+    · <strong>Mature — Purchase / Value / ROAS:</strong> when purchase volume is sufficient. Value optimisation delivers the best cohort LTV<br><br>
+    <strong>For browser/web:</strong> funnel is different — Registration instead of Install, as the user registers before downloading.`
+  },
+  algo_stable: {
+    title: "How to Tell the Algorithm Has Stabilised",
+    body: `The learning phase is the period when the algorithm is actively exploring the audience. CPI can be high and unstable during this time — this is normal.<br><br>
+    <strong>Signs the learning phase is complete:</strong><br>
+    · CPI has stabilised for 2–3 consecutive days<br>
+    · Daily install volumes have levelled off<br>
+    · For Meta: 50 target events reached within 7 days<br><br>
+    <strong>How long to wait:</strong><br>
+    · Meta: 7–14 days<br>
+    · Google UAC: 7–14 days<br>
+    · AppLovin: 5–10 days<br>
+    · TikTok: 5–7 days<br><br>
+    If CPI is still unstable after 14 days — the problem is in the structure or budget.`
+  },
+  cohort_check: {
+    title: "Cohort Quality Check",
+    body: `Low CPI is not a win if the cohort is low quality. The behaviour of acquired users must be verified.<br><br>
+    <strong>Key cohort metrics:</strong><br>
+    · D1 Retention ≥ 25%, D7 ≥ 15% — minimum benchmarks for midcore<br>
+    · Payer rate by D7 ≥ 3% — a strong signal<br>
+    · Time to first purchase — compare against other channels<br><br>
+    <strong>Red flags:</strong><br>
+    · Many installs but zero purchases — low-quality traffic or wrong audience<br>
+    · D1 retention < 15% — onboarding is not working for this audience<br>
+    · Abnormally short sessions — possible fraud`
+  },
+  ltv_validate: {
+    title: "LTV Model Validation",
+    body: `After the first 30–60 days of data, validate whether the model is performing correctly.<br><br>
+    <strong>Validation method:</strong><br>
+    1. Take a cohort launched 30 days ago<br>
+    2. Check actual LTV D30<br>
+    3. Compare against model prediction<br>
+    4. Acceptable variance: ±20%<br><br>
+    <strong>If variance exceeds 20%:</strong><br>
+    · Check event passing — is there a technical issue?<br>
+    · Revise model coefficients<br>
+    · More data may be needed — wait another 30 days<br><br>
+    At 6 months — final validation on the full cohort.`
+  },
+  decision: {
+    title: "Scale / Iterate / Kill — Three States",
+    body: `After the test, the channel enters one of three states:<br><br>
+    <strong>✓ Scale — proceed to scaling:</strong><br>
+    · LTV/CPI ≥ target threshold<br>
+    · D7 Retention ≥ 15%, Payer rate ≥ 3%<br>
+    · LTV model calibrated (variance ≤ 20%)<br>
+    · Algorithm is stable<br><br>
+    <strong>↻ Iterate — change and test again:</strong><br>
+    · Iteration 1: campaign structure or audience<br>
+    · Iteration 2: creatives and formats<br>
+    · Iteration 3: optimisation event or geo<br><br>
+    <strong>✗ Kill — close:</strong><br>
+    · After 3 iterations with no result<br>
+    · Document all findings in the knowledge base<br>
+    · Set a review date (e.g. in 6 months)<br><br>
+    <strong>Incrementality:</strong> it's important to understand whether the channel is bringing a new audience or overlapping with existing channels — a geo test helps assess cannibalization.`
+  },
+  scale_budget: {
+    title: "Gradual Budget Scaling",
+    body: `After channel validation, begin scaling.<br><br>
+    <strong>The +20–30% every 48–72 hours rule:</strong><br>
+    A sharp budget increase signals to the algorithm that it needs to re-learn. This temporarily worsens results and often leads to CPI spikes.<br><br>
+    <strong>Scaling sequence:</strong><br>
+    · First, grow budget within a single geo and platform<br>
+    · After stable results, add the second platform (iOS or Android)<br>
+    · Then expand to additional geos<br>
+    · At each stage, wait for stabilisation before the next step`
+  },
+  auto_rules: {
+    title: "Implementing Auto Rules on a Stable Channel",
+    body: `Once the channel is understood and performing predictably — it's the right time to introduce automation.<br><br>
+    <strong>First rules for a new channel:</strong><br>
+    · Alert when CPI > 150% of the 14-day average<br>
+    · Pause when zero conversions with spend > $200 over 48 hours<br>
+    · Scale when ROAS D7 exceeds the target threshold<br><br>
+    <strong>Important:</strong> don't copy auto rules from another channel mechanically. Thresholds and logic may differ. Every rule runs through a dry run for at least 7 days.`
+  },
+  own_ltv: {
+    title: "Full LTV Model After Data Accumulation",
+    body: `After 90–180 days of channel operation, there is sufficient data for a complete LTV model.<br><br>
+    <strong>What improves in the full model vs the initial one:</strong><br>
+    · Coefficients calibrated on real cohorts from this channel<br>
+    · Geo breakdown — different countries produce different LTV even on the same channel<br>
+    · Seasonality accounted for if data covers 6+ months<br>
+    · Platform fees and taxes deducted`
+  },
+  knowledge: {
+    title: "Knowledge Base — Document Every Launch",
+    body: `Launching a new channel is valuable experience that must stay with the team — not just in one person's head.<br><br>
+    <strong>What to document after a launch:</strong><br>
+    · Launch date, initial structure, original hypotheses<br>
+    · What worked and why<br>
+    · What didn't work and why<br>
+    · Channel specifics (algorithm, formats, thresholds, all factors affecting results)<br>
+    · Calibrated benchmarks for our product<br>
+    · LTV model and its accuracy<br><br>
+    The next launch on this channel starts by reading this document.`
+  },
+  ch_meta: {
+    title: "Meta / Facebook — Launch Specifics",
+    body: `<strong>Optimisation:</strong> Value > Purchase for paying midcore audience. Pass the actual purchase amount.<br><br>
+    <strong>Audiences in priority order:</strong><br>
+    1. Lookalike 1% on D7 payers<br>
+    2. Value-based Lookalike<br>
+    3. Lookalike 2–5%<br>
+    4. Broad (ages 30–55, no interests) — often outperforms interest targeting thanks to Advantage+<br><br>
+    <strong>Learning phase:</strong> 50 target events per 7 days per ad set.<br><br>
+    <strong>Scaling:</strong> +20% every 48 hours.`
+  },
+  ch_google: {
+    title: "Google UAC — Launch Specifics",
+    body: `Google UAC (Universal App Campaigns) is fully automated — no manual targeting, the algorithm finds the audience itself.<br><br>
+    <strong>Key parameters:</strong><br>
+    · tROAS (target ROAS) — primary bid strategy for midcore<br>
+    · Event passing via Firebase or AppsFlyer<br>
+    · The more diverse the asset mix (video, images, text) — the better the optimisation<br><br>
+    <strong>Minimum budget:</strong> higher than Meta. Daily budget primarily depends on the cost of the target event and the minimum number of target events needed per day.`
+  },
+  ch_applovin: {
+    title: "AppLovin — Launch Specifics",
+    body: `AppLovin is a leading channel for mobile midcore games. Programmatic auction, algorithm auto-optimises.<br><br>
+    <strong>How it works:</strong><br>
+    · Bidfloor-based auction — set a maximum bid per install or event<br>
+    · Algorithm finds users within its network automatically<br>
+    · Traffic quality depends on the quality of events passed from the SDK<br><br>
+    <strong>Key success factor:</strong> correct SDK integration and passing of downstream events (Purchase, LTV). The more data about user value — the more precise the optimisation.<br><br>
+    <strong>Formats:</strong> video and playable ads deliver the best results for midcore mobile games.`
+  },
+  ch_tiktok: {
+    title: "TikTok — Launch Specifics",
+    body: `TikTok is a distinct environment with its own audience and formats.<br><br>
+    <strong>Key characteristics:</strong><br>
+    · Audience skews younger than Facebook — check retention of this cohort carefully<br>
+    · Native UGC style outperforms polished "ad-like" content<br>
+    · Vertical video 9:16 — the only format that works<br>
+    · On-screen text and subtitles are critical — many users watch without sound`
+  },
+  ch_affiliate: {
+    title: "Affiliate Marketing — Specifics",
+    body: `Affiliate differs from programmatic channels in payment model and risk profile.<br><br>
+    <strong>CPA model (Cost per Action):</strong><br>
+    · Pay for a specific action (registration, first payment)<br>
+    · No algorithm learning phase — traffic starts immediately<br>
+    · Rate is fixed or flexible by agreement with the partner<br><br>
+    <strong>Main risk — traffic quality:</strong><br>
+    · Some partners drive bot traffic or incentivised installs<br>
+    · D1 and D7 retention are the primary quality indicators<br><br>
+    <strong>Best practice:</strong> differentiate rates by partner quality — the best partners receive a higher rate.`
+  }
+};
+
+function showTip(key) {
+  const tip = tips[key];
+  if (!tip) return;
+  document.getElementById('tip-title').textContent = tip.title;
+  document.getElementById('tip-body').innerHTML = tip.body;
+  document.getElementById('tooltip').classList.add('active');
+}
+
+function hideTip(e) {
+  if (!e || e.target === document.getElementById('tooltip')) {
+    document.getElementById('tooltip').classList.remove('active');
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hypothesis Testing Process — User Acquisition / Performance Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-50: #EEEDFE;
+    --purple-100: #CECBF6;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --purple-900: #26215C;
+
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-200: #5DCAA5;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+
+    --amber-50: #FAEEDA;
+    --amber-100: #FAC775;
+    --amber-200: #EF9F27;
+    --amber-400: #BA7517;
+    --amber-600: #854F0B;
+    --amber-800: #633806;
+
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-800: #444441;
+    --gray-900: #2C2C2A;
+
+    --bg: #0E0F10;
+    --bg2: #161819;
+    --bg3: #1E2022;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #F0EEE8;
+    --text2: #9E9C94;
+    --text3: #6A6862;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 0px;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text2);
+    margin-bottom: 52px;
+    line-height: 1.6;
+  }
+
+  /* ── BOARD ── */
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── LANE ── */
+  .lane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    position: relative;
+  }
+
+  .lane-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+  }
+
+  .lane-header-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .lane-header span {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .lane-gen .lane-header { background: rgba(95,74,183,0.2); border: 1px solid rgba(127,119,221,0.3); }
+  .lane-gen .lane-header-dot { background: var(--purple-400); }
+  .lane-gen .lane-header span { color: var(--purple-200); }
+
+  .lane-score .lane-header { background: rgba(29,158,117,0.15); border: 1px solid rgba(29,158,117,0.3); }
+  .lane-score .lane-header-dot { background: var(--teal-400); }
+  .lane-score .lane-header span { color: var(--teal-200); }
+
+  .lane-test .lane-header { background: rgba(186,117,23,0.15); border: 1px solid rgba(239,159,39,0.3); }
+  .lane-test .lane-header-dot { background: var(--amber-200); }
+  .lane-test .lane-header span { color: var(--amber-100); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 12px 0 0 12px;
+    transition: opacity 0.15s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .card-purple::before { background: var(--purple-400); }
+  .card-purple:hover { border-color: rgba(127,119,221,0.5); }
+
+  .card-teal::before { background: var(--teal-400); }
+  .card-teal:hover { border-color: rgba(29,158,117,0.5); }
+
+  .card-amber::before { background: var(--amber-200); }
+  .card-amber:hover { border-color: rgba(239,159,39,0.5); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 7px;
+    padding-left: 10px;
+    line-height: 1.35;
+    letter-spacing: 0.1px;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+    padding-left: 10px;
+  }
+
+  /* ── ICE PILLS ── */
+  .ice-row {
+    display: flex;
+    gap: 8px;
+    padding-left: 10px;
+    margin-top: 8px;
+  }
+
+  .ice-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(29,158,117,0.1);
+    border: 1px solid rgba(29,158,117,0.25);
+    flex: 1;
+  }
+
+  .ice-pill-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--teal-200);
+  }
+
+  .ice-pill-label {
+    font-size: 10px;
+    color: var(--teal-400);
+    margin-top: 2px;
+  }
+
+  /* ── ARROW ── */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+    color: var(--text3);
+    font-size: 16px;
+  }
+
+  /* ── DIAMOND DECISION ── */
+  .diamond-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .diamond {
+    width: 100px;
+    height: 60px;
+    background: var(--bg3);
+    border: 1.5px solid rgba(239,159,39,0.5);
+    transform: rotate(0deg);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    background: linear-gradient(135deg, rgba(186,117,23,0.2), rgba(239,159,39,0.1));
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .diamond:hover { transform: scale(1.05); }
+
+  .diamond-inner {
+    transform: rotate(0deg);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber-100);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* ── OUTCOME ROW ── */
+  .outcome-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .outcome-yes {
+    background: rgba(29,158,117,0.1);
+    border: 1px solid rgba(29,158,117,0.3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .outcome-no {
+    background: rgba(224,75,74,0.08);
+    border: 1px solid rgba(224,75,74,0.2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .outcome-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .outcome-yes .outcome-label { color: var(--teal-200); }
+  .outcome-no .outcome-label { color: #E07070; }
+
+  .outcome-text {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  /* ── FEEDBACK LOOP ── */
+  .loop-banner {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg2);
+    border: 1px dashed var(--border2);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-top: 8px;
+  }
+
+  .loop-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .loop-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .loop-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ── WEEKLY RHYTHM ── */
+  .rhythm-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .rhythm-day {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .rhythm-day-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+    letter-spacing: 0.4px;
+  }
+
+  .rhythm-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .rhythm-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .section-divider {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0 4px;
+  }
+
+  .section-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-divider-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-top: 40px;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 16px 24px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .legend-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .tooltip-overlay.active { display: flex; }
+
+  .tooltip-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px 32px;
+    max-width: 440px;
+    width: 90%;
+    position: relative;
+  }
+
+  .tooltip-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .tooltip-body {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .tooltip-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .tooltip-close:hover { background: var(--border); }
+
+  /* ── STEP NUMBER BADGES ── */
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    margin-right: 6px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .badge-purple { background: rgba(127,119,221,0.25); color: var(--purple-200); }
+  .badge-teal { background: rgba(29,158,117,0.25); color: var(--teal-200); }
+  .badge-amber { background: rgba(239,159,39,0.25); color: var(--amber-100); }
+
+  /* animations */
+  .card { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lane:nth-child(1) .card:nth-child(2) { animation-delay: 0.05s; }
+  .lane:nth-child(1) .card:nth-child(3) { animation-delay: 0.10s; }
+  .lane:nth-child(2) .card:nth-child(2) { animation-delay: 0.08s; }
+  .lane:nth-child(2) .card:nth-child(3) { animation-delay: 0.16s; }
+  .lane:nth-child(3) .card:nth-child(2) { animation-delay: 0.12s; }
+  .lane:nth-child(3) .card:nth-child(3) { animation-delay: 0.18s; }
+  .lane:nth-child(3) .card:nth-child(4) { animation-delay: 0.22s; }
+</style>
+</head>
+<body>
+
+<div style="max-width:1100px;margin:0 auto 40px;">
+  <h1>Hypothesis Testing Process — User Acquisition / Performance Marketing</h1>
+  <p class="subtitle">Click any card to see details &nbsp;·&nbsp; Flow: generation → scoring → test → result → next cycle</p>
+</div>
+
+<div class="board">
+
+  <!-- LANE 1: GENERATION -->
+  <div class="lane lane-gen">
+    <div class="lane-header">
+      <div class="lane-header-dot"></div>
+      <span>Generation</span>
+    </div>
+
+    <div class="card card-purple" onclick="showTip('sources')">
+      <div class="card-title"><span class="step-badge badge-purple">1</span>Idea Sources</div>
+      <div class="card-desc">Campaign data, competitor analysis, product team insights, team brainstorms</div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-purple" onclick="showTip('backlog')">
+      <div class="card-title"><span class="step-badge badge-purple">2</span>Hypothesis Backlog</div>
+      <div class="card-desc">A single shared list of all team ideas. Each hypothesis includes: what we change, why we think it works, expected outcome</div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-purple" onclick="showTip('review')">
+      <div class="card-title"><span class="step-badge badge-purple">3</span>Weekly Review</div>
+      <div class="card-desc">Weekly rhythm: what we launched, what we learned, what new ideas go into the backlog</div>
+    </div>
+  </div>
+
+  <!-- LANE 2: SCORING -->
+  <div class="lane lane-score">
+    <div class="lane-header">
+      <div class="lane-header-dot"></div>
+      <span>Scoring & Prioritisation</span>
+    </div>
+
+    <div class="card card-teal" onclick="showTip('ice')">
+      <div class="card-title"><span class="step-badge badge-teal">4</span>ICE Scoring</div>
+      <div class="card-desc">Each hypothesis is rated 1–10 on three dimensions, then multiplied</div>
+      <div class="ice-row">
+        <div class="ice-pill">
+          <div class="ice-pill-letter">I</div>
+          <div class="ice-pill-label">Impact</div>
+        </div>
+        <div class="ice-pill">
+          <div class="ice-pill-letter">C</div>
+          <div class="ice-pill-label">Confidence</div>
+        </div>
+        <div class="ice-pill">
+          <div class="ice-pill-letter">E</div>
+          <div class="ice-pill-label">Ease</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-teal" onclick="showTip('top')">
+      <div class="card-title"><span class="step-badge badge-teal">5</span>Top Hypotheses of the Week</div>
+      <div class="card-desc">Ranked list by ICE score. The top 2–3 highest-priority hypotheses move into active testing</div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-teal" onclick="showTip('kb')">
+      <div class="card-title"><span class="step-badge badge-teal">6</span>Knowledge Base</div>
+      <div class="card-desc">All test results are documented. Confirmed / rejected / inconclusive — with explanation of why</div>
+    </div>
+  </div>
+
+  <!-- LANE 3: TEST & RESULT -->
+  <div class="lane lane-test">
+    <div class="lane-header">
+      <div class="lane-header-dot"></div>
+      <span>Test & Result</span>
+    </div>
+
+    <div class="card card-amber" onclick="showTip('card')">
+      <div class="card-title"><span class="step-badge badge-amber">7</span>Hypothesis Card</div>
+      <div class="card-desc">Format: <em>If we [action] → then [metric] will improve by X% by D[N], because [rationale]</em><br><br>Success criteria are defined BEFORE launch</div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-amber" onclick="showTip('design')">
+      <div class="card-title"><span class="step-badge badge-amber">8</span>Test Design</div>
+      <div class="card-desc">Budget, audience, duration. Control vs test group. Minimum detectable effect</div>
+    </div>
+
+    <div class="arrow-down">↓</div>
+
+    <div class="card card-amber" onclick="showTip('launch')">
+      <div class="card-title"><span class="step-badge badge-amber">9</span>Launch & Analysis</div>
+      <div class="card-desc">Record the launch date and baseline. Wait until the full period ends — no early conclusions. Then compare against expectation</div>
+    </div>
+
+    <div style="padding: 8px 0;">
+      <div class="diamond-wrapper" onclick="showTip('decision')">
+        <div class="diamond">
+          <div class="diamond-inner">Did it work?</div>
+        </div>
+      </div>
+      <div class="outcome-row">
+        <div class="outcome-yes">
+          <div class="outcome-label">✓ Yes</div>
+          <div class="outcome-text">Scale budget, roll out to other channels and geos</div>
+        </div>
+        <div class="outcome-no">
+          <div class="outcome-label">✗ No</div>
+          <div class="outcome-text">Log the finding in the knowledge base, formulate the next hypothesis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION DIVIDER -->
+  <div class="section-divider">
+    <div class="section-divider-line"></div>
+    <div class="section-divider-label">Weekly Rhythm</div>
+    <div class="section-divider-line"></div>
+  </div>
+
+  <!-- WEEKLY RHYTHM -->
+  <div class="rhythm-row">
+    <div class="rhythm-day">
+      <div class="rhythm-day-name">Monday</div>
+      <div class="rhythm-tag" style="background:rgba(127,119,221,0.15);color:var(--purple-200);">Planning</div>
+      <div class="rhythm-desc">Select top hypotheses from the backlog, move them into active work</div>
+    </div>
+    <div class="rhythm-day">
+      <div class="rhythm-day-name">Tue – Wed</div>
+      <div class="rhythm-tag" style="background:rgba(186,117,23,0.15);color:var(--amber-100);">Launch</div>
+      <div class="rhythm-desc">Scheduled test launches, baseline recorded</div>
+    </div>
+    <div class="rhythm-day">
+      <div class="rhythm-day-name">Thursday</div>
+      <div class="rhythm-tag" style="background:rgba(29,158,117,0.15);color:var(--teal-200);">Analysis</div>
+      <div class="rhythm-desc">Review mid-period data, check anomaly alerts</div>
+    </div>
+    <div class="rhythm-day">
+      <div class="rhythm-day-name">Friday</div>
+      <div class="rhythm-tag" style="background:rgba(224,75,74,0.12);color:#E09090;">Retro</div>
+      <div class="rhythm-desc">What did we learn from last week's tests? Winners → knowledge base and scale</div>
+    </div>
+    <div class="rhythm-day">
+      <div class="rhythm-day-name">Ongoing</div>
+      <div class="rhythm-tag" style="background:rgba(255,255,255,0.06);color:var(--text3);">Auto</div>
+      <div class="rhythm-desc">Automated rules (e.g. Revealbot), anomaly alerts via Slack</div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK LOOP BANNER -->
+  <div class="loop-banner">
+    <div class="loop-icon">↻</div>
+    <div class="loop-text">
+      <strong>The loop is closed:</strong> every test result — whether confirmed or rejected — feeds back into the backlog as input for the next cycle. The knowledge base compounds over time, and the team gets progressively better at predicting what will work.
+    </div>
+  </div>
+
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-label">Legend</span>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--purple-400);"></div>
+    Generation & tracking
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--teal-400);"></div>
+    Scoring & scaling
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--amber-200);"></div>
+    Test & analysis
+  </div>
+  <div class="legend-item" style="margin-left:auto;">
+    <span style="font-size:12px;color:var(--text3);">Click a card → see details</span>
+  </div>
+</div>
+
+<!-- TOOLTIP OVERLAY -->
+<div class="tooltip-overlay" id="tooltip" onclick="hideTip(event)">
+  <div class="tooltip-box" onclick="event.stopPropagation()">
+    <button class="tooltip-close" onclick="hideTip()">×</button>
+    <div class="tooltip-title" id="tip-title"></div>
+    <div class="tooltip-body" id="tip-body"></div>
+  </div>
+</div>
+
+<script>
+const tips = {
+  sources: {
+    title: "Idea Sources",
+    body: `Good hypotheses come from four places:<br><br>
+    <strong>Campaign data</strong> — anomalies, drops, unexpected spikes. If CTR suddenly surged in one geo, that's a hypothesis about what drove it.<br><br>
+    <strong>Competitors</strong> — Sensor Tower, SpyFu, Meta Ad Library. If a competitor scaled a specific format, it's likely working for them.<br><br>
+    <strong>Product team</strong> — Live Ops events, new characters, onboarding changes. Every product update is a potential UA hypothesis.<br><br>
+    <strong>Team managers</strong> — everyone sees a different slice. Regular brainstorming sessions surface unexpected angles.`
+  },
+  backlog: {
+    title: "Hypothesis Backlog",
+    body: `A single shared document (Confluence, Notion, or a dedicated tool) where all team ideas live.<br><br>
+    Each entry contains:<br>
+    • <strong>What exactly we're changing</strong> (channel, audience, creative, bid)<br>
+    • <strong>Why we think it will work</strong> (logic or data)<br>
+    • <strong>Expected outcome</strong> (specific metric and % change)<br>
+    • <strong>ICE score</strong> for prioritisation<br><br>
+    Important: an idea without rationale is a wish, not a hypothesis.`
+  },
+  review: {
+    title: "Weekly Review",
+    body: `A 30-minute meeting every Friday that keeps the entire system alive.<br><br>
+    <strong>Agenda:</strong><br>
+    1. What did we launch this week?<br>
+    2. What are the results on active tests?<br>
+    3. What do we close, what do we scale?<br>
+    4. What do we move into next week?<br><br>
+    Without this rhythm, the backlog becomes a graveyard of ideas. The weekly cadence is what makes the system operational.`
+  },
+  ice: {
+    title: "ICE Scoring",
+    body: `ICE is a simple framework for prioritising hypotheses objectively — not by who argues loudest.<br><br>
+    <strong>Impact (1–10)</strong> — how significant will the effect be if confirmed? Consider audience size and potential metric uplift.<br><br>
+    <strong>Confidence (1–10)</strong> — how confident are we based on data or experience? A test with a similar audience — 8. Gut feel with no data — 3.<br><br>
+    <strong>Ease (1–10)</strong> — how quickly and cheaply can we run the test? Changing a headline — 9. Testing a new channel — 3.<br><br>
+    Final score = I × C × E. The highest score goes into active testing first.`
+  },
+  top: {
+    title: "Top Hypotheses of the Week",
+    body: `After ICE scoring, the backlog becomes a ranked list. The rule is simple: take the top 2–3 hypotheses by score into active work.<br><br>
+    Why not more? Because each test requires attention, budget, and time to analyse properly. Three well-executed tests beat ten shallow ones.<br><br>
+    Important nuance: a low ICE score doesn't always mean a bad hypothesis — it may simply reflect low confidence due to limited data. These can still be run as cheap, fast tests designed to gather signal.`
+  },
+  kb: {
+    title: "Knowledge Base",
+    body: `Confluence or any structured document where all test results are recorded.<br><br>
+    Entry structure:<br>
+    • Hypothesis and launch date<br>
+    • Test parameters (budget, audience, duration)<br>
+    • Result on the key metric<br>
+    • Outcome: confirmed / rejected / inconclusive<br>
+    • Why (explanation of the result)<br><br>
+    The value of the knowledge base compounds exponentially. After a year, you have a map of what works for your product — and new team members won't repeat mistakes that have already been made.`
+  },
+  card: {
+    title: "Hypothesis Card",
+    body: `Standard format:<br><br>
+    <em>"If we [specific action] → then [metric] will improve by [X%] by D[N], because [rationale]"</em><br><br>
+    Examples:<br>
+    • "If we lead with gameplay-first video instead of a puzzle hook → CPR will decrease by 15% by D7, because the 35+ audience responds better to authentic gameplay than clickbait"<br><br>
+    • "If we launch JP-localised creatives → CPR in Japan will decrease by 30%, because Japanese audiences respond significantly better to native-language ads"<br><br>
+    Success criteria are locked in BEFORE launch — this prevents post-hoc rationalisation of results.`
+  },
+  design: {
+    title: "Test Design",
+    body: `Before launching, answer four questions:<br><br>
+    <strong>Budget</strong> — how much do we need to spend to reach statistical significance? For a CPR test, typically a minimum of 50–100 conversions per group.<br><br>
+    <strong>Audience</strong> — control and test groups must be as similar as possible. Never test a new creative and a new audience simultaneously.<br><br>
+    <strong>Duration</strong> — minimum 5–7 days to allow the algorithm (e.g. Meta) to stabilise. Do not stop early.<br><br>
+    <strong>Success metric</strong> — one primary metric to measure. Not five.`
+  },
+  launch: {
+    title: "Launch & Analysis",
+    body: `<strong>At launch:</strong> record the date, baseline metric from the prior period, and test parameters.<br><br>
+    <strong>During the test:</strong> do not touch the campaign, do not draw early conclusions. "Doesn't seem to be working" after 2 days is not a conclusion.<br><br>
+    <strong>At analysis:</strong><br>
+    • Compare against baseline (not against a planned target)<br>
+    • Check statistical significance (typically p &lt; 0.05)<br>
+    • Look beyond the primary metric — check retention and downstream metrics too<br><br>
+    The result is logged in the knowledge base regardless of outcome.`
+  },
+  decision: {
+    title: "What does 'it worked' mean?",
+    body: `The success criterion must be defined BEFORE the test launches. This is one of the core rules of the system — without it, any result can be interpreted as "almost worked".<br><br>
+    <strong>If confirmed:</strong> scale budget by 20–30% per week (not 5x immediately — algorithms don't respond well to that), roll out to additional channels and geos, identify similar hypotheses for the next cycle.<br><br>
+    <strong>If rejected:</strong> don't discard it — document why and what can be reused. A "failed" test often generates insight for three new hypotheses.`
+  }
+};
+
+function showTip(key) {
+  const tip = tips[key];
+  if (!tip) return;
+  document.getElementById('tip-title').textContent = tip.title;
+  document.getElementById('tip-body').innerHTML = tip.body;
+  document.getElementById('tooltip').classList.add('active');
+}
+
+function hideTip(e) {
+  if (!e || e.target === document.getElementById('tooltip')) {
+    document.getElementById('tooltip').classList.remove('active');
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideTip();
+});
+</script>
+<div style="margin-top:24px;padding:12px 24px;font-size:11px;color:#62605A;font-family:-apple-system,sans-serif;text-align:center;">
+  Author: Nadezda Lebedeva · co-created with Claude.ai (Anthropic)
+</div>
+
+</body>
+</html>

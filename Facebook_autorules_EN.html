@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facebook Ads Auto Rules — UA Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-200: #5DCAA5;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+
+    --amber-50: #FAEEDA;
+    --amber-100: #FAC775;
+    --amber-200: #EF9F27;
+    --amber-400: #BA7517;
+
+    --coral-50: #FAECE7;
+    --coral-100: #F5C4B3;
+    --coral-200: #F0997B;
+    --coral-400: #D85A30;
+
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-400: #888780;
+
+    --bg: #0C0D0F;
+    --bg2: #141618;
+    --bg3: #1C1F22;
+    --bg4: #242729;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #EDEAE2;
+    --text2: #9A9890;
+    --text3: #62605A;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    max-width: 1200px;
+    margin: 0 auto 44px;
+  }
+
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0px;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── TOP FLOW: DATA SOURCES ── */
+  .data-section {
+    max-width: 1200px;
+    margin: 0 auto 32px;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .data-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .data-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 0 0 12px 12px;
+    transition: opacity 0.15s;
+  }
+
+  .data-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .data-blue::after { background: var(--blue-400); }
+  .data-blue:hover { border-color: rgba(55,138,221,0.4); }
+
+  .data-teal::after { background: var(--teal-400); }
+  .data-teal:hover { border-color: rgba(29,158,117,0.4); }
+
+  .data-amber::after { background: var(--amber-200); }
+  .data-amber:hover { border-color: rgba(239,159,39,0.4); }
+
+  .data-coral::after { background: var(--coral-400); }
+  .data-coral:hover { border-color: rgba(216,90,48,0.4); }
+
+  .data-purple::after { background: var(--purple-400); }
+  .data-purple:hover { border-color: rgba(127,119,221,0.4); }
+
+  .data-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .data-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .data-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .data-tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .tag-blue { background: rgba(55,138,221,0.15); color: var(--blue-200); }
+  .tag-teal { background: rgba(29,158,117,0.15); color: var(--teal-200); }
+  .tag-amber { background: rgba(239,159,39,0.15); color: var(--amber-100); }
+  .tag-coral { background: rgba(216,90,48,0.15); color: var(--coral-200); }
+  .tag-purple { background: rgba(127,119,221,0.15); color: var(--purple-200); }
+
+  /* ── ARROW DOWN ── */
+  .flow-arrow {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    color: var(--text3);
+    font-size: 20px;
+    padding: 8px 0;
+  }
+
+  /* ── MAIN BOARD ── */
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ── LANE ── */
+  .lane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .lane-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    margin-bottom: 2px;
+  }
+
+  .lane-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .lane-header span {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .lane-1 .lane-header { background: rgba(55,138,221,0.12); border: 1px solid rgba(55,138,221,0.25); }
+  .lane-1 .lane-dot { background: var(--blue-400); }
+  .lane-1 .lane-header span { color: var(--blue-200); }
+
+  .lane-2 .lane-header { background: rgba(127,119,221,0.12); border: 1px solid rgba(127,119,221,0.25); }
+  .lane-2 .lane-dot { background: var(--purple-400); }
+  .lane-2 .lane-header span { color: var(--purple-200); }
+
+  .lane-3 .lane-header { background: rgba(239,159,39,0.12); border: 1px solid rgba(239,159,39,0.25); }
+  .lane-3 .lane-dot { background: var(--amber-200); }
+  .lane-3 .lane-header span { color: var(--amber-100); }
+
+  .lane-4 .lane-header { background: rgba(29,158,117,0.12); border: 1px solid rgba(29,158,117,0.25); }
+  .lane-4 .lane-dot { background: var(--teal-400); }
+  .lane-4 .lane-header span { color: var(--teal-200); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .card-blue::before { background: var(--blue-400); }
+  .card-blue:hover { border-color: rgba(55,138,221,0.45); }
+
+  .card-purple::before { background: var(--purple-400); }
+  .card-purple:hover { border-color: rgba(127,119,221,0.45); }
+
+  .card-amber::before { background: var(--amber-200); }
+  .card-amber:hover { border-color: rgba(239,159,39,0.45); }
+
+  .card-teal::before { background: var(--teal-400); }
+  .card-teal:hover { border-color: rgba(29,158,117,0.45); }
+
+  .card-coral::before { background: var(--coral-400); }
+  .card-coral:hover { border-color: rgba(216,90,48,0.45); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+    padding-left: 10px;
+    line-height: 1.35;
+    letter-spacing: 0.1px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.55;
+    padding-left: 10px;
+  }
+
+  /* ── STEP BADGE ── */
+  .sbadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    margin-right: 5px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  .sb-blue { background: rgba(55,138,221,0.2); color: var(--blue-200); }
+  .sb-purple { background: rgba(127,119,221,0.2); color: var(--purple-200); }
+  .sb-amber { background: rgba(239,159,39,0.2); color: var(--amber-100); }
+  .sb-teal { background: rgba(29,158,117,0.2); color: var(--teal-200); }
+  .sb-coral { background: rgba(216,90,48,0.2); color: var(--coral-200); }
+
+  /* ── MINI ARROW ── */
+  .mini-arrow {
+    text-align: center;
+    color: var(--text3);
+    font-size: 13px;
+    padding: 2px 0;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  .code-if { color: var(--blue-200); font-weight: 700; }
+  .code-val { color: var(--amber-100); }
+  .code-then { color: var(--teal-200); font-weight: 700; }
+  .code-comment { color: var(--text3); }
+
+  /* ── DECISION ── */
+  .decision-card {
+    background: var(--bg3);
+    border: 1px solid rgba(239,159,39,0.35);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .decision-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .decision-q {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber-100);
+    margin-bottom: 8px;
+  }
+
+  .decision-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .decision-yes {
+    background: rgba(29,158,117,0.1);
+    border: 1px solid rgba(29,158,117,0.25);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 10px;
+    color: var(--teal-200);
+    line-height: 1.4;
+  }
+
+  .decision-no {
+    background: rgba(216,90,48,0.08);
+    border: 1px solid rgba(216,90,48,0.2);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 10px;
+    color: var(--coral-200);
+    line-height: 1.4;
+  }
+
+  .decision-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+
+  /* ── BOTTOM SECTIONS ── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 20px auto 0;
+  }
+
+  .alert-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .alert-box-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.35;
+  }
+
+  .alert-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: 6px;
+    padding-left: 6px;
+  }
+
+  .alert-row:last-child { border-bottom: none; }
+  .alert-row:hover { background: rgba(255,255,255,0.03); }
+
+  .alert-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .alert-text {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .alert-text strong { color: var(--text); font-weight: 500; }
+
+  /* ── PRINCIPLES BOX ── */
+  .principles-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .principle-item {
+    display: flex;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .principle-item:last-child { border-bottom: none; }
+
+  .principle-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text3);
+    flex-shrink: 0;
+    width: 28px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+
+  .principle-content {}
+
+  .principle-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    line-height: 1.35;
+  }
+
+  .principle-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .tooltip-overlay.active { display: flex; }
+
+  .tooltip-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px 30px;
+    max-width: 460px;
+    width: 90%;
+    position: relative;
+  }
+
+  .tooltip-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 12px;
+    padding-right: 30px;
+  }
+
+  .tooltip-body {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.75;
+  }
+
+  .tooltip-body strong { color: var(--text); font-weight: 500; }
+
+  .tooltip-body .code-block {
+    margin: 12px 0;
+    font-size: 11px;
+  }
+
+  .tooltip-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .tooltip-close:hover { background: var(--bg4); }
+
+  /* animations */
+  .card, .data-card { animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Facebook Ads Auto Rules — Development & Launch Process</h1>
+  <p>User Acquisition · Mobile Gaming · Click any card for details</p>
+</div>
+
+<!-- DATA SOURCES -->
+<div class="data-section">
+  <div class="section-label">Choose data for auto rules</div>
+  <div class="data-grid">
+
+    <div class="data-card data-blue" onclick="showTip('data_ltv')">
+      <span class="data-icon">📊</span>
+      <div class="data-title">LTV & ROAS Data</div>
+      <div class="data-desc">Historical payback data by channel, geo, audience. Foundation for threshold values</div>
+      <span class="data-tag tag-blue">MMP / internal BI</span>
+    </div>
+
+    <div class="data-card data-teal" onclick="showTip('data_cpi')">
+      <span class="data-icon">💰</span>
+      <div class="data-title">CPI / CPR Benchmarks</div>
+      <div class="data-desc">Historical average CPI per ad set and campaign. Deviation from it is the signal for a rule</div>
+      <span class="data-tag tag-teal">Ads Manager</span>
+    </div>
+
+    <div class="data-card data-amber" onclick="showTip('data_creative')">
+      <span class="data-icon">🎨</span>
+      <div class="data-title">Creative Metrics</div>
+      <div class="data-desc">CTR, Hook Rate, IPM, Frequency. Fatigue thresholds: Frequency ≥ 3.5, CTR dropped 30%+</div>
+      <span class="data-tag tag-amber">Ads Manager</span>
+    </div>
+
+    <div class="data-card data-coral" onclick="showTip('data_retention')">
+      <span class="data-icon">🔄</span>
+      <div class="data-title">Retention & D1/D7</div>
+      <div class="data-desc">Retention data from MMP (AppsFlyer, Adjust, Singular). Defines traffic quality by source</div>
+      <span class="data-tag tag-coral">MMP / Internal BI</span>
+    </div>
+
+    <div class="data-card data-purple" onclick="showTip('data_market')">
+      <span class="data-icon">📈</span>
+      <div class="data-title">Market Data</div>
+      <div class="data-desc">CPM trends, auction data, seasonality. Influence cost thresholds in rules</div>
+      <span class="data-tag tag-purple">Ads Manager</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="flow-arrow">↓</div>
+
+<!-- MAIN 4-LANE BOARD -->
+<div class="board">
+
+  <!-- LANE 1: ANALYSIS & DESIGN -->
+  <div class="lane lane-1">
+    <div class="lane-header">
+      <div class="lane-dot"></div>
+      <span>Analysis</span>
+    </div>
+
+    <div class="card card-blue" onclick="showTip('pain')">
+      <div class="card-title"><span class="sbadge sb-blue">1</span>Identify the Problem</div>
+      <div class="card-desc">What is being done manually every day? Where is the manager spending time on routine instead of strategy?</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('threshold')">
+      <div class="card-title"><span class="sbadge sb-blue">2</span>Define Thresholds</div>
+      <div class="card-desc">Based on historical data: what metric value counts as "good", "poor", or "anomalous"?</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('window')">
+      <div class="card-title"><span class="sbadge sb-blue">3</span>Time Window</div>
+      <div class="card-desc">How many days of data do we look at? D1, D3, D7? Short window = fast reaction but noisy. Long = stable but slow</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-blue" onclick="showTip('minspend')">
+      <div class="card-title"><span class="sbadge sb-blue">4</span>Minimum Spend</div>
+      <div class="card-desc">The rule must not fire on insufficient sample size. Minimum $50–150 before any decision is made</div>
+    </div>
+  </div>
+
+  <!-- LANE 2: WRITING THE RULE -->
+  <div class="lane lane-2">
+    <div class="lane-header">
+      <div class="lane-dot"></div>
+      <span>Rule Writing</span>
+    </div>
+
+    <div class="card card-purple" onclick="showTip('structure')">
+      <div class="card-title"><span class="sbadge sb-purple">5</span>Rule Structure</div>
+      <div class="card-desc">IF [condition] → THEN [action]. One rule = one problem. Never mix multiple conditions into one</div>
+      <div class="code-block">
+        <span class="code-if">IF</span> ROAS_7d &lt; <span class="code-val">0.8</span><br>
+        <span class="code-comment">  AND spend &gt; $100</span><br>
+        <span class="code-then">THEN</span> reduce budget by 20%
+      </div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('action_type')">
+      <div class="card-title"><span class="sbadge sb-purple">6</span>Action Type</div>
+      <div class="card-desc">Pause, budget change (%), bid change, notification. Always start with the safest actions</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('frequency')">
+      <div class="card-title"><span class="sbadge sb-purple">7</span>Check Frequency</div>
+      <div class="card-desc">Every 30 min, once a day, once a week. Depends on how quickly the metric changes</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-purple" onclick="showTip('cooldown')">
+      <div class="card-title"><span class="sbadge sb-purple">8</span>Cooldown Period</div>
+      <div class="card-desc">Minimum interval between triggers. Without it, a rule can change the budget 5 times in a single day</div>
+    </div>
+  </div>
+
+  <!-- LANE 3: TEST & VALIDATION -->
+  <div class="lane lane-3">
+    <div class="lane-header">
+      <div class="lane-dot"></div>
+      <span>Testing</span>
+    </div>
+
+    <div class="card card-amber" onclick="showTip('dry_run')">
+      <div class="card-title"><span class="sbadge sb-amber">9</span>Dry Run (alert only)</div>
+      <div class="card-desc">For the first 7–14 days, the rule only sends a notification — no real actions. Logic is verified</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-amber" onclick="showTip('review_alerts')">
+      <div class="card-title"><span class="sbadge sb-amber">10</span>Alert Review</div>
+      <div class="card-desc">Each alert is reviewed manually: would the rule have acted correctly? Count false positives and false negatives</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-amber" onclick="showTip('calibrate')">
+      <div class="card-title"><span class="sbadge sb-amber">11</span>Threshold Calibration</div>
+      <div class="card-desc">Adjust threshold values based on dry run results. Too many triggers → threshold is too low</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="decision-card" onclick="showTip('decision_ready')">
+      <div class="decision-q">Is the rule ready to go live?</div>
+      <div class="decision-row">
+        <div class="decision-yes">
+          <div class="decision-label">✓ Yes</div>
+          Switch to live mode
+        </div>
+        <div class="decision-no">
+          <div class="decision-label">✗ No</div>
+          Back to calibration
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANE 4: OPERATION -->
+  <div class="lane lane-4">
+    <div class="lane-header">
+      <div class="lane-dot"></div>
+      <span>Operation</span>
+    </div>
+
+    <div class="card card-teal" onclick="showTip('activate')">
+      <div class="card-title"><span class="sbadge sb-teal">12</span>Activation</div>
+      <div class="card-desc">Switch from notifications to real actions. Document the rule in the team knowledge base</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-teal" onclick="showTip('monitor')">
+      <div class="card-title"><span class="sbadge sb-teal">13</span>Monitoring</div>
+      <div class="card-desc">Weekly check: how many times did it fire, what was the effect, any conflicts with other rules?</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-coral" onclick="showTip('conflict')">
+      <div class="card-title"><span class="sbadge sb-coral">!</span>Rule Conflicts</div>
+      <div class="card-desc">One rule increases budget while another reduces it? Priority logic or mutual exclusion is required</div>
+    </div>
+
+    <div class="mini-arrow">↓</div>
+
+    <div class="card card-teal" onclick="showTip('iterate')">
+      <div class="card-title"><span class="sbadge sb-teal">14</span>Iteration</div>
+      <div class="card-desc">Monthly review: are thresholds still valid? Have market conditions changed? Does the rule need rewriting?</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM: ALERTS + PRINCIPLES -->
+<div class="bottom-grid">
+
+  <!-- ALERTS EXAMPLES -->
+  <div class="alert-box">
+    <div class="alert-box-title">
+      <span style="font-size:16px;">⚡</span>
+      Rule & Alert Examples
+    </div>
+
+    <div class="alert-row" onclick="showTip('rule_roas')">
+      <div class="alert-dot" style="background:var(--coral-400);margin-top:5px;"></div>
+      <div class="alert-text"><strong>ROAS dropped:</strong> spend &gt; $100, ROAS_7d &lt; 0.8 → reduce budget by 20%</div>
+    </div>
+    <div class="alert-row" onclick="showTip('rule_scale')">
+      <div class="alert-dot" style="background:var(--teal-400);margin-top:5px;"></div>
+      <div class="alert-text"><strong>Scale winner:</strong> ROAS_7d &gt; 1.3, installs ≥ 50 → increase budget by 20%</div>
+    </div>
+    <div class="alert-row" onclick="showTip('rule_fatigue')">
+      <div class="alert-dot" style="background:var(--amber-200);margin-top:5px;"></div>
+      <div class="alert-text"><strong>Creative fatigue:</strong> frequency ≥ 3.5, CTR dropped &gt;30% → pause</div>
+    </div>
+    <div class="alert-row" onclick="showTip('rule_cpi')">
+      <div class="alert-dot" style="background:var(--blue-400);margin-top:5px;"></div>
+      <div class="alert-text"><strong>CPI anomaly:</strong> today's CPI &gt; 150% of 14-day average → Slack alert to manager</div>
+    </div>
+    <div class="alert-row" onclick="showTip('rule_zero')">
+      <div class="alert-dot" style="background:var(--purple-400);margin-top:5px;"></div>
+      <div class="alert-text"><strong>Zero conversions:</strong> spend &gt; $200, installs = 0, 48 hours → pause + alert</div>
+    </div>
+  </div>
+
+  <!-- PRINCIPLES -->
+  <div class="principles-box">
+    <div class="alert-box-title">
+      <span style="font-size:16px;">🧱</span>
+      Principles of Good Auto Rules
+    </div>
+
+    <div class="principle-item">
+      <div class="principle-num">01</div>
+      <div class="principle-content">
+        <div class="principle-title">One rule, one problem</div>
+        <div class="principle-desc">Don't try to solve everything with one rule and 5 conditions. The simpler, the easier to debug</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">02</div>
+      <div class="principle-content">
+        <div class="principle-title">Always require minimum spend</div>
+        <div class="principle-desc">A rule must not fire on $20 of spend. Always check for statistical significance</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">03</div>
+      <div class="principle-content">
+        <div class="principle-title">Alert first, act later</div>
+        <div class="principle-desc">Every new rule runs in dry run mode for at least 1–2 weeks before real actions are enabled</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">04</div>
+      <div class="principle-content">
+        <div class="principle-title">Document every rule</div>
+        <div class="principle-desc">Who wrote it, when, why, what threshold and the reasoning behind it. Without this, no one will remember in 3 months</div>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">05</div>
+      <div class="principle-content">
+        <div class="principle-title">Review monthly</div>
+        <div class="principle-desc">Markets change. Thresholds valid in January may be wrong by June</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOOLTIP OVERLAY -->
+<div class="tooltip-overlay" id="tooltip" onclick="hideTip(event)">
+  <div class="tooltip-box" onclick="event.stopPropagation()">
+    <button class="tooltip-close" onclick="hideTip()">×</button>
+    <div class="tooltip-title" id="tip-title"></div>
+    <div class="tooltip-body" id="tip-body"></div>
+  </div>
+</div>
+
+<script>
+const tips = {
+  data_ltv: {
+    title: "LTV & ROAS Data",
+    body: `The most important data for building auto rules is historical payback performance across every dimension.<br><br>
+    <strong>What to use:</strong><br>
+    • ROAS D7 and D30 per ad set / campaign / geo<br>
+    • Breakdown by audience type (lookalike 1%, broad, retargeting)<br>
+    • Seasonal patterns — ROAS is objectively higher in Q4; thresholds need adjusting<br><br>
+    <strong>Where to get it:</strong> internal BI system, Singular/AppsFlyer + export to Google Sheets or Tableau. For Revealbot — via MMP API integration.<br><br>
+    <strong>Important:</strong> a rule must be based on a sufficient historical period — minimum 30–60 days for a stable baseline.`
+  },
+  data_cpi: {
+    title: "CPI / CPR Benchmarks",
+    body: `CPI (Cost per Install) or CPR (Cost per Registration) — the core metric for budget management rules.<br><br>
+    <strong>How to calculate the threshold:</strong><br>
+    1. Take the historical average CPI for the last 30 days per geo<br>
+    2. Add acceptable deviation: +30–50% = yellow flag, +100% = red flag<br>
+    3. Separate thresholds for Tier-1 (USA, Germany) and Tier-2 (Brazil, Indonesia)<br><br>
+    <strong>Example:</strong> average CPI in the US is $3.5 → rule fires when CPI > $5.25 (150% of average).`
+  },
+  data_creative: {
+    title: "Creative Metrics",
+    body: `For automated creative management rules, we use:<br><br>
+    <strong>CTR (Click-Through Rate)</strong> — a 30%+ drop from the starting value signals creative fatigue<br><br>
+    <strong>Hook Rate</strong> — percentage of users who watch the first 3 seconds. Benchmark for mobile games: 25–40%<br><br>
+    <strong>IPM (Installs per Mille)</strong> — a key video quality metric for mobile UA. Benchmark varies by genre and game type; typically 3–8 IPM is considered strong for midcore titles<br><br>
+    <strong>Frequency</strong> — average number of impressions per user. At Frequency ≥ 3.5 the audience is saturated and creative rotation is needed.`
+  },
+  data_retention: {
+    title: "Retention & Traffic Quality",
+    body: `MMP data (AppsFlyer, Adjust, Singular) enables rules based not just on cost but on traffic quality.<br><br>
+    <strong>What to track:</strong><br>
+    • D1 Retention < 20% from a specific source → low quality flag<br>
+    • D7 Retention < 8% → ad set is driving low-quality users<br>
+    • Payer rate per cohort from the ad set vs overall average<br><br>
+    <strong>Complexity:</strong> data arrives with a 1–7 day delay. Retention-based rules react more slowly than CPI-based rules. This must be accounted for when designing the time window.`
+  },
+  data_market: {
+    title: "Market Data",
+    body: `Facebook auction conditions change constantly, especially during peak seasons.<br><br>
+    <strong>What affects thresholds:</strong><br>
+    • <strong>CPM</strong> — cost per thousand impressions. In Q4 (November–December) CPM rises 50–100% — CPI thresholds need revisiting<br>
+    • <strong>Holidays</strong> — Black Friday, Christmas, New Year create anomalies in both directions<br>
+    • <strong>Competitive activity</strong> — if competitors sharply increase spend, CPM rises<br><br>
+    <strong>In practice:</strong> during high-volatility periods, increase rule cooldowns to reduce false positives.`
+  },
+  pain: {
+    title: "Identify the Problem",
+    body: `Before writing a rule, clearly define which routine task you are automating.<br><br>
+    <strong>Good candidates for automation:</strong><br>
+    • Daily CPI check across all ad sets and budget reduction for underperformers<br>
+    • Scaling campaigns with good ROAS over weekends (when the manager is offline)<br>
+    • Pausing fatigued creatives at high frequency<br>
+    • Alert on anomalous CPM spike<br><br>
+    <strong>Poor candidates:</strong> decisions that require context ("this campaign is underperforming but we're deliberately testing a new audience") — rules don't know context.`
+  },
+  threshold: {
+    title: "Define Thresholds",
+    body: `A threshold is the specific numeric value at which a rule fires. It must be calculated, not guessed.<br><br>
+    <strong>Calculation method:</strong><br>
+    1. Pull historical data for the last 30–60 days<br>
+    2. Calculate mean and standard deviation<br>
+    3. "Poor" threshold = mean + 1.5σ (covers ~85% of normal variance)<br>
+    4. "Very poor" threshold = mean + 2σ (covers ~95%)<br><br>
+    <strong>Example:</strong> average CPI = $3.0, σ = $0.8<br>
+    • Yellow flag: CPI > $4.2<br>
+    • Red flag (pause): CPI > $4.6<br><br>
+    Start with conservative thresholds — it's better to miss a few events than to create panic with false positives.`
+  },
+  window: {
+    title: "Data Time Window",
+    body: `One of the most important rule parameters — how many days of data we evaluate.<br><br>
+    <strong>Short window (1–3 days):</strong><br>
+    + Fast reaction to changes<br>
+    − Noisy, false positives — especially at weekends<br><br>
+    <strong>Medium window (7 days):</strong><br>
+    + More stable, accounts for weekly seasonality<br>
+    − 3–4 day lag in reaction<br><br>
+    <strong>Long window (14–30 days):</strong><br>
+    + Very stable, suitable for larger budget changes<br>
+    − Too slow for tactical decisions<br><br>
+    <strong>In practice:</strong> use 7 days for CPI and ROAS. Use 3 days for creative Frequency and CTR.`
+  },
+  minspend: {
+    title: "Minimum Spend (Confidence Filter)",
+    body: `A rule must not make decisions based on statistically insignificant data.<br><br>
+    <strong>Principle:</strong> add a condition "AND spent at least $X" before applying any action.<br><br>
+    <strong>Recommended minimums:</strong><br>
+    • For CPI rules: $50–100 (need at least 10–20 conversions)<br>
+    • For ROAS rules: $150–300 (need at least 5–10 purchases)<br>
+    • For Frequency rules: 5,000+ impressions<br><br>
+    <strong>Why it matters:</strong> an ad set with $20 spend and zero conversions isn't necessarily bad — it may simply not have had time to gather data. Without a minimum spend filter, rules will pause promising campaigns at launch.`
+  },
+  structure: {
+    title: "Auto Rule Structure",
+    body: `Every rule has three parts: <strong>condition, filter, action.</strong><br><br>
+    <strong>Condition</strong> — metric and its threshold value<br>
+    <strong>Filter</strong> — minimum spend and time window<br>
+    <strong>Action</strong> — what happens when the rule fires<br><br>
+    <div class="code-block">
+      <span class="code-comment"># Budget reduction rule</span><br>
+      <span class="code-if">IF</span> CPI_7d &gt; <span class="code-val">$5.00</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> spend_7d &gt; <span class="code-val">$100</span><br>
+      <span class="code-then">THEN</span> budget × <span class="code-val">0.80</span><br>
+      &nbsp;&nbsp;cooldown: <span class="code-val">48h</span>
+    </div><br>
+    <strong>One rule = one problem.</strong> Don't mix different metrics in one rule — it makes debugging far harder.`
+  },
+  action_type: {
+    title: "Action Types — Safest to Most Aggressive",
+    body: `Start with the safest actions and gradually move to more aggressive ones.<br><br>
+    <strong>Level 1 — Notifications (safest):</strong><br>
+    Slack alert, email. The human makes the decision. Ideal for getting started.<br><br>
+    <strong>Level 2 — Budget change (±10–20%):</strong><br>
+    Safe at small increments. Facebook's algorithm adapts without losing its learning phase.<br><br>
+    <strong>Level 3 — Pause / resume:</strong><br>
+    Risk: pausing resets Facebook's learning phase. Use only for clear failures.<br><br>
+    <strong>Level 4 — Bid changes (advanced only):</strong><br>
+    High risk of unexpected effects. Only after an extended dry run period.`
+  },
+  frequency: {
+    title: "Rule Check Frequency",
+    body: `How often the rule evaluates its condition and potentially fires.<br><br>
+    <strong>Every 30 minutes:</strong> only for critical alerts (campaign spending its full daily budget in 2 hours)<br><br>
+    <strong>Once a day (recommended for most rules):</strong> optimal balance between speed and stability. Run at night (02:00–04:00) to avoid interfering with active campaigns<br><br>
+    <strong>Once a week:</strong> for strategic decisions — campaign budget reviews, pausing chronically weak ad sets<br><br>
+    <strong>Important:</strong> don't run all rules simultaneously — they can conflict with each other.`
+  },
+  cooldown: {
+    title: "Cooldown — Protection Against Chain Reactions",
+    body: `Cooldown is the minimum interval between two triggers of the same rule on the same object.<br><br>
+    <strong>Why it's needed:</strong> without cooldown, a rule can:<br>
+    1. Reduce budget today<br>
+    2. Reduce it again tomorrow<br>
+    3. And again the day after<br>
+    → An ad set at $500/day becomes $250 → $125 → $62 in 3 days<br><br>
+    <strong>Recommended cooldowns:</strong><br>
+    • Budget change ±20%: minimum 48–72 hours<br>
+    • Pause / resume: minimum 7 days<br>
+    • Alerts: 24 hours (otherwise you get 10 identical messages)<br><br>
+    In Revealbot, cooldown is configured explicitly. In native Facebook rules — via scheduling.`
+  },
+  dry_run: {
+    title: "Dry Run — Testing Without Real Actions",
+    body: `A mandatory step for any new rule. The rule runs in "notification only" mode without making any real campaign changes.<br><br>
+    <strong>How to set it up:</strong><br>
+    1. In Revealbot: create the rule with "Send notification" as the action instead of a real action<br>
+    2. In native Facebook rules: select "Notify me" as the only action<br>
+    3. Duration: minimum 7–14 days (must cover weekends and at least 2 working weeks)<br><br>
+    <strong>What to check:</strong><br>
+    • How many times did it fire? Expected count or too many/too few?<br>
+    • Was each trigger a correct decision? Would this have been the right call manually?<br>
+    • Are there false positives (rule wanted to do something clearly wrong)?`
+  },
+  review_alerts: {
+    title: "Dry Run Alert Review",
+    body: `After each trigger in dry run mode, a manual review is required.<br><br>
+    <strong>Questions to ask:</strong><br>
+    ✓ If the rule had fired — would it have been the right decision?<br>
+    ✓ Is there context the rule doesn't know about (new audience test, holiday, technical issue)?<br>
+    ✓ Is it triggering too frequently on the same ad sets?<br><br>
+    <strong>Measure rule quality:</strong><br>
+    • False Positive Rate = wrong-triggers / total-triggers<br>
+    • False Negative Rate = missed-cases / total-cases-where-it-should-have-fired<br><br>
+    Target: FPR < 10%, FNR < 20% before activation.`
+  },
+  calibrate: {
+    title: "Threshold Calibration",
+    body: `Adjust rule parameters based on dry run results.<br><br>
+    <strong>Too many triggers (noisy rule):</strong><br>
+    → Raise the threshold (CPI > $6 instead of $5)<br>
+    → Increase minimum spend ($200 instead of $100)<br>
+    → Extend the time window (14 days instead of 7)<br><br>
+    <strong>Too few triggers (blind rule):</strong><br>
+    → Lower the threshold<br>
+    → Reduce minimum spend<br>
+    → Shorten the time window<br><br>
+    <strong>Golden rule:</strong> it's better to miss 20% of events than to have 20% false positives. Automation errors destroy the team's trust in the system.`
+  },
+  decision_ready: {
+    title: "Rule Readiness Criteria",
+    body: `A rule is ready to go live when:<br><br>
+    ✅ Dry run ran for at least 10 working days<br>
+    ✅ False Positive Rate < 10%<br>
+    ✅ Every trigger is documented<br>
+    ✅ Thresholds calibrated on real data<br>
+    ✅ Cooldown configured correctly<br>
+    ✅ Rule is documented: who wrote it, why, what threshold and the reasoning<br>
+    ✅ Team has been notified of the launch<br><br>
+    <strong>If even one item is not complete — do not activate.</strong> The last point is especially critical: if the manager doesn't know the rule is running, they may spend hours searching for the cause of a budget change.`
+  },
+  activate: {
+    title: "Activation & Documentation",
+    body: `Switching the rule from notifications to real actions is a significant moment.<br><br>
+    <strong>Activation checklist:</strong><br>
+    1. Switch the action from "Notify" to real (e.g. Budget × 0.80)<br>
+    2. Record the activation date<br>
+    3. Document in Confluence/Notion:<br>
+       • Rule name and purpose<br>
+       • Conditions and thresholds<br>
+       • Time window and cooldown<br>
+       • Dry run results<br>
+       • Author and date<br>
+    4. Notify the team in Slack<br><br>
+    <strong>First 2 weeks after activation</strong> — enhanced monitoring: check the trigger log daily.`
+  },
+  monitor: {
+    title: "Monitoring Active Rules",
+    body: `After activation, a rule needs regular review — it's not "set and forget".<br><br>
+    <strong>Weekly:</strong><br>
+    • How many times did it fire? Expected or anomalous?<br>
+    • What was the cumulative effect on budget / ROAS?<br>
+    • Any conflicts with other rules?<br><br>
+    <strong>Monthly:</strong><br>
+    • Are thresholds still valid? Markets may have shifted<br>
+    • Is the rule still relevant? (e.g. a rule built for iOS audiences after Apple's privacy changes)<br>
+    • What is the ROI of automation? (Time saved vs cost of errors)<br><br>
+    Tools: trigger log in Revealbot, change history in Ads Manager.`
+  },
+  conflict: {
+    title: "Conflicts Between Rules",
+    body: `One of the main traps — rules that contradict each other.<br><br>
+    <strong>Example of a conflict:</strong><br>
+    • Rule A: if ROAS > 1.3 → increase budget by 20%<br>
+    • Rule B: if daily spend > $500 → reduce budget by 10%<br>
+    → An ad set with good ROAS and high spend will oscillate up and down every day<br><br>
+    <strong>How to prevent:</strong><br>
+    • Maintain a registry of all active rules with their conditions<br>
+    • Before launching a new rule — check for conflicts with existing ones<br>
+    • Use priority logic: a "stop-loss" rule always overrides a scaling rule<br>
+    • Add mutually exclusive conditions (if rule A fired — rule B skips)`
+  },
+  iterate: {
+    title: "Iteration & Maintenance",
+    body: `Rules are not static objects. They require regular review.<br><br>
+    <strong>When to review (mandatory):</strong><br>
+    • Seasonal changes (Q4, summer slowdown)<br>
+    • Facebook algorithm changes (new formats, auction changes)<br>
+    • Product changes (new onboarding, monetisation changes affect LTV)<br>
+    • After launching a new geo or audience<br><br>
+    <strong>In practice:</strong> once a quarter, run a "rules audit" — go through all active rules and ask: "Is this rule still solving a real problem?"<br><br>
+    An outdated rule is a risk. It may make decisions based on irrelevant thresholds.`
+  },
+  rule_roas: {
+    title: "Rule: Budget Reduction on Low ROAS",
+    body: `<strong>Goal:</strong> automatically reduce budget on underperforming ad sets without manual monitoring.<br><br>
+    <div class="code-block">
+      <span class="code-if">IF</span> ROAS_7d &lt; <span class="code-val">0.80</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> spend_7d &gt; <span class="code-val">$150</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> installs_7d &gt; <span class="code-val">20</span><br>
+      <span class="code-then">THEN</span> daily budget × <span class="code-val">0.80</span><br>
+      <span class="code-comment">cooldown: 72h | check: daily</span>
+    </div><br>
+    <strong>Why 72h cooldown:</strong> Facebook redistributes budget for 1–2 days after a change. Allow time to stabilise before the next decision.`
+  },
+  rule_scale: {
+    title: "Rule: Scaling Winners",
+    body: `<strong>Goal:</strong> automatically increase budget on ad sets with proven payback.<br><br>
+    <div class="code-block">
+      <span class="code-if">IF</span> ROAS_7d &gt; <span class="code-val">1.30</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> installs_7d ≥ <span class="code-val">50</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> spend_7d &gt; <span class="code-val">$200</span><br>
+      <span class="code-then">THEN</span> daily budget × <span class="code-val">1.20</span><br>
+      <span class="code-comment">cooldown: 48h | max budget: $2,000/day</span>
+    </div><br>
+    <strong>Important:</strong> the maximum budget cap prevents uncontrolled growth. Scaling by more than 20% at once resets Facebook's learning phase.`
+  },
+  rule_fatigue: {
+    title: "Rule: Pause a Fatigued Creative",
+    body: `<strong>Goal:</strong> automatically stop creatives that have stopped working due to audience fatigue.<br><br>
+    <div class="code-block">
+      <span class="code-if">IF</span> frequency_7d ≥ <span class="code-val">3.5</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> CTR_now / CTR_start &lt; <span class="code-val">0.70</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> impressions &gt; <span class="code-val">10,000</span><br>
+      <span class="code-then">THEN</span> pause + Slack notification<br>
+      <span class="code-comment">cooldown: 7d | action: PAUSE</span>
+    </div><br>
+    <strong>Why pause rather than reduce budget:</strong> a fatigued creative won't improve with a smaller budget. It needs replacing.`
+  },
+  rule_cpi: {
+    title: "Rule: CPI Anomaly Alert",
+    body: `<strong>Goal:</strong> quickly notify the team of a sharp rise in acquisition cost — without any automated actions.<br><br>
+    <div class="code-block">
+      <span class="code-if">IF</span> CPI_today &gt; avg_CPI_14d × <span class="code-val">1.50</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> spend_today &gt; <span class="code-val">$50</span><br>
+      <span class="code-then">THEN</span> Slack: "⚠️ CPI anomaly detected"<br>
+      <span class="code-comment">cooldown: 24h | action: ALERT ONLY</span>
+    </div><br>
+    <strong>Why alert only:</strong> a CPI spike can be caused by competitive pressure, a tracking pixel issue, or normal market noise. A human must make the decision.`
+  },
+  rule_zero: {
+    title: "Rule: Zero Conversions at High Spend",
+    body: `<strong>Goal:</strong> stop budget burning on an ad set that is generating no results.<br><br>
+    <div class="code-block">
+      <span class="code-if">IF</span> installs_48h = <span class="code-val">0</span><br>
+      &nbsp;&nbsp;<span class="code-if">AND</span> spend_48h &gt; <span class="code-val">$200</span><br>
+      <span class="code-then">THEN</span> pause + Slack alert to manager<br>
+      <span class="code-comment">cooldown: N/A (one-time) | urgent!</span>
+    </div><br>
+    <strong>Common causes of this rule firing:</strong><br>
+    • Broken tracking pixel<br>
+    • Conversion event misconfigured<br>
+    • Ad set landed in a narrow audience with no demand<br><br>
+    This rule is an insurance policy against technical failures.`
+  }
+};
+
+function showTip(key) {
+  const tip = tips[key];
+  if (!tip) return;
+  document.getElementById('tip-title').textContent = tip.title;
+  document.getElementById('tip-body').innerHTML = tip.body;
+  document.getElementById('tooltip').classList.add('active');
+}
+
+function hideTip(e) {
+  if (!e || e.target === document.getElementById('tooltip')) {
+    document.getElementById('tooltip').classList.remove('active');
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideTip();
+});
+</script>
+<div style="margin-top:24px;padding:12px 24px;font-size:11px;color:#62605A;font-family:-apple-system,sans-serif;text-align:center;">
+  Author: Nadezda Lebedeva · co-created with Claude.ai (Anthropic)
+</div>
+
+</body>
+</html>
